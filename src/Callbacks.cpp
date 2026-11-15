@@ -49,6 +49,9 @@ namespace {
 		case GLFW_KEY_7:
 			app->switchScene(6);
 			break;
+		case GLFW_KEY_8:
+			app->switchScene(7);
+			break;
 		}
 
 		//printf("key_callback [%d,%d,%d,%d] \n", key, scancode, action, mods);
@@ -99,14 +102,18 @@ namespace {
 
 	void button_callback(GLFWwindow* window, int button, int action, int mode)
 	{
+		Application* app = static_cast<Application*>(glfwGetWindowUserPointer(window));
+		if (!app)
+		{
+			return;
+		}
 		if (button == GLFW_MOUSE_BUTTON_RIGHT)
 		{
-			Application* app = static_cast<Application*>(glfwGetWindowUserPointer(window));
-			if (!app)
-			{
-				return;
-			}
 			app->setMouseLookActive(action == GLFW_PRESS);
+		}
+		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
+		{
+			app->requestPick();
 		}
 
 		//if (action == GLFW_PRESS)

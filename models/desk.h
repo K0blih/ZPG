@@ -3,9 +3,6 @@
 // Desk Low-Poly by Pedro Silva (https://sketchfab.com/pxdrosilva).
 // Source: https://sketchfab.com/3d-models/desk-low-poly-ed62a64f51bf4d80a13e1344093c3909
 // License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-// Converted from GLB: node transforms applied, Y-up, scale 0.003667, texture atlas UVs.
-// Desktop height: approximately 0.75 m. Position XYZ, normal XYZ, UV.
-// desk.png combines the original images and material colors; lighting is not baked.
 
 const float desk[] = {
     0.401445f, 0.716873f, 1.094717f, 0.577357f, -0.577347f, 0.577347f, 0.020813f, 0.019775f,

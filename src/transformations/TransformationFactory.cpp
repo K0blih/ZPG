@@ -32,7 +32,15 @@ std::unique_ptr<StaticTransformation> TransformationFactory::makeStatic(const gl
 }
 
 std::unique_ptr<DynamicTransformation>TransformationFactory::makeDynamicRotation(
-    float degreesPerSecond, float x, float y, float z, float initialAngleDegrees)
+    float degreesPerSecond, float x, float y, float z, float initialAngleDegrees
+)
 {
     return std::make_unique<DynamicTransformation>(degreesPerSecond, x, y, z, initialAngleDegrees);
+}
+
+std::unique_ptr<LinePathTransformation> TransformationFactory::makeLinePath(
+    const glm::mat4& modelMatrix, const glm::vec3& from, const glm::vec3& to, double startTime
+)
+{
+    return std::make_unique<LinePathTransformation>(modelMatrix, from, to, startTime);
 }

@@ -16,6 +16,7 @@ public:
     static std::unique_ptr<Scene> createLightingTest();
     static std::unique_ptr<Scene> createLitSolarSystem();
     static std::unique_ptr<Scene> createNightForest();
+    static std::unique_ptr<Scene> createTerrain();
 
 private:
     static void addSkybox(Scene& scene);

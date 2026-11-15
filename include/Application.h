@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Scene.h"
+#include "ClickMode.h"
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -23,6 +24,9 @@ public:
 	void handleKey(int key, int action);
 	bool isKeyHeld(int key) const;
 	void resetHeldKeys();
+	void requestPick();
+	void processPendingPick(double timeSeconds);
+	void handleSceneClick(GLint id, int x, int y, int width, int height, double timeSeconds);
 
 	void initialization();
 	void createScenes();
@@ -34,7 +38,7 @@ private:
 	bool glfwinitialized = false;
 
 	std::unique_ptr<Scene> signature;
-	std::array<std::unique_ptr<Scene>, 7> scenes;
+	std::array<std::unique_ptr<Scene>, 8> scenes;
 	int activeScene = 0;
 
 	std::array<bool, GLFW_KEY_LAST + 1> heldKeys{ false };
@@ -42,4 +46,11 @@ private:
 	bool firstMouse = true;
 	double lastMouseX = 0.0;
 	double lastMouseY = 0.0;
+
+	bool pickPending = false;
+	double pickX = 0.0;
+	double pickY = 0.0;
+	ClickMode clickMode = ClickMode::Identify;
+	GLint selectedObjectId = 0;
+	glm::vec3 pathStart{ 0.0f };
 };

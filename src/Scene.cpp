@@ -1,8 +1,10 @@
 #include "Scene.h"
 #include "Shader.h"
+#include "transformations/TransformationFactory.h"
 
 #include <memory>
 #include <utility>
+#include <stdexcept>
 
 void Scene::configureCamera(float alphaDegrees, float fiDegrees, const glm::vec3& position, float fieldOfViewDegrees)
 {
@@ -70,36 +72,94 @@ ShaderProgram& Scene::addShaderProgram(const Shader& vertexShader, const Shader&
     return result;
 }
 
-DrawableObject& Scene::addObject(Model& model, ShaderProgram& shaderProgram, Material& material)
+DrawableObject& Scene::addObject(Model& model, ShaderProgram& shaderProgram, Material& material, bool selectable)
 {
-    objects.push_back(std::make_unique<DrawableObject>(model, shaderProgram, material));
+    if (nextId > 255)
+    {
+        throw std::runtime_error("Scene has used all 255 stencil IDs");
+    }
+
+    objects.push_back(std::make_unique<DrawableObject>(model, shaderProgram, material, nextId, selectable));
+
+	nextId++;
     return *objects.back();
+}
+
+DrawableObject* Scene::findObject(GLint id)
+{
+    for (const auto& object : objects)
+    {
+        if (object->hasId(id))
+        {
+			return object.get();    
+        }
+    }
+
+    return nullptr;
 }
 
 void Scene::setSkybox(Model& model, ShaderProgram& shaderProgram, Material& material)
 {
-    skybox = std::make_unique<DrawableObject>(model, shaderProgram, material);
+    skybox = std::make_unique<DrawableObject>(model, shaderProgram, material, 0);
 }
 
-void Scene::draw(double timeSeconds)
+glm::vec3 Scene::unProject(const glm::vec3& pixel, const glm::vec4& viewport) const
+{
+	return camera.unProject(pixel, viewport);
+}
+
+void Scene::selectPlaceable(const DrawableObject& object, double timeSeconds)
+{
+    selectedModel = object.savePlaceableModel(timeSeconds);
+}
+
+bool Scene::hasPlaceableModel() const
+{
+    return selectedModel.mesh != nullptr;
+}
+
+bool Scene::placeModel(const glm::vec3& position)
+{
+    if (!hasPlaceableModel() || nextId > 255)
+    {
+        return false;
+    }
+    glm::mat4 pose = selectedModel.pose;
+    pose[3] = glm::vec4(position, 1.0f);
+    auto transform = TransformationFactory::makeStatic(pose);
+    DrawableObject& object = addObject(*selectedModel.mesh, *selectedModel.program, *selectedModel.material, true);
+    object.setTransformation(std::move(transform));
+    return true;
+}
+
+void Scene::draw(double timeSeconds, bool writeIds)
 {
     for (const auto& program : shaderPrograms)
     {
         program->updateTimeUniform();
     }
 
+    if (writeIds)
+    {
+        glEnable(GL_STENCIL_TEST);
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    }
+
     for (const auto& object : objects)
     {
-        object->draw(timeSeconds);
+        object->draw(timeSeconds, writeIds);
     }
+
+	if (writeIds)
+	{
+		glDisable(GL_STENCIL_TEST);
+	}
 
     if (skybox)
     {
         glDepthFunc(GL_LEQUAL);
         glDepthMask(GL_FALSE);
-
         skybox->draw(timeSeconds);
-
         glDepthMask(GL_TRUE);
         glDepthFunc(GL_LESS);
     }
@@ -111,9 +171,10 @@ void Scene::clear()
         camera.unsubscribe(*program);
 		light.unsubscribe(*program);
     }
-
+    selectedModel = {};
     skybox.reset();
     objects.clear();
+    nextId = 1;
 	materials.clear();
     models.clear();
     shaderPrograms.clear();

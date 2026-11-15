@@ -1,7 +1,5 @@
 #pragma once
 
-// Source: Door.blend, SM_Door only (frame excluded).
-// Y-up: Blender (x, y, z) -> (x, z, -y); object rotation and 0.01 scale applied.
 // Vertex format: position (3), normal (3), UV (2).
 const float door[] = {
     -0.968352f, 1.003364f, -0.049158f, -0.707112f, 0.707102f, 0.000000f, 0.983539f, 0.208402f,

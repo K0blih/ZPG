@@ -23,6 +23,8 @@ public:
     void resize(int width, int height);
     void move(float forwardInput, float rightInput, float deltaTime);
 
+    glm::vec3 unProject(const glm::vec3& pixel, const glm::vec4& viewport) const;
+
 private:
     void updateView();
     void notify();

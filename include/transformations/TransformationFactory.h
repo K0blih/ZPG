@@ -2,6 +2,7 @@
 
 #include "StaticTransformation.h"
 #include "DynamicTransformation.h"
+#include "LinePathTransformation.h"
 
 #include <memory>
 
@@ -15,5 +16,9 @@ public:
     static std::unique_ptr<StaticTransformation> makeRotation(float angleDegrees, float x, float y, float z);
     static std::unique_ptr<StaticTransformation> makeStatic(const glm::mat4& matrix);
     static std::unique_ptr<DynamicTransformation> makeDynamicRotation(
-        float degreesPerSecond, float x, float y, float z, float initialAngleDegrees = 0.0f);
+        float degreesPerSecond, float x, float y, float z, float initialAngleDegrees = 0.0f
+    );
+    static std::unique_ptr<LinePathTransformation> makeLinePath(
+        const glm::mat4& modelMatrix, const glm::vec3& from, const glm::vec3& to, double startTime
+    );
 };

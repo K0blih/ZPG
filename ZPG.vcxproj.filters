@@ -204,6 +204,15 @@
     <ClInclude Include="models\door.h">
       <Filter>Models</Filter>
     </ClInclude>
+    <ClInclude Include="include\transformations\LinePathTransformation.h">
+      <Filter>Header Files\Transformations</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ClickMode.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\PlaceableModel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Application.cpp">
@@ -260,6 +269,12 @@
     <ClCompile Include="src\Image.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\transformations\LinePathTransformation.cpp">
+      <Filter>Source Files\Transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ApplicationInput.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="models\skybox.h">
@@ -268,5 +283,13 @@
     <ClInclude Include="models\desk.h">
       <Filter>Models</Filter>
     </ClInclude>
+    <ClInclude Include="models\terrain.h">
+      <Filter>Models</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="models\textures\grass.png">
+      <Filter>Models</Filter>
+    </Image>
   </ItemGroup>
 </Project>

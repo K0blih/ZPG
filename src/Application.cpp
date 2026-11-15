@@ -25,78 +25,6 @@ void Application::resizeFramebuffer(int width, int height)
 	}
 }
 
-void Application::handleMouseMove(double x, double y)
-{
-	if (!mouseLookActive || !scenes[activeScene])
-	{
-		return;
-	}
-
-	if (firstMouse)
-	{
-		lastMouseX = x;
-		lastMouseY = y;
-		firstMouse = false;
-		return;
-	}
-
-	const float deltaX = static_cast<float>(x - lastMouseX);
-	const float deltaY = static_cast<float>(y - lastMouseY);
-
-	lastMouseX = x;
-	lastMouseY = y;
-
-	scenes[activeScene]->rotateCamera(deltaX, deltaY);
-}
-
-void Application::setMouseLookActive(bool active)
-{
-	if (mouseLookActive == active)
-	{
-		return;
-	}
-
-	mouseLookActive = active;
-	resetMouseTracking();
-}
-
-void Application::resetMouseTracking()
-{
-	firstMouse = true;
-}
-
-void Application::handleKey(int key, int action)
-{
-	if (key < 0 || key > GLFW_KEY_LAST)
-	{
-		return;
-	}
-
-	if (action == GLFW_PRESS)
-	{
-		heldKeys[key] = true;
-	}
-	else if (action == GLFW_RELEASE)
-	{
-		heldKeys[key] = false;
-	}
-}
-
-bool Application::isKeyHeld(int key) const
-{
-	if (key < 0 || key > GLFW_KEY_LAST)
-	{
-		return false;
-	}
-
-	return heldKeys[key];
-}
-
-void Application::resetHeldKeys()
-{
-	heldKeys.fill(false);
-}
-
 void Application::initialization()
 {
 	registerErrorCallback();
@@ -116,6 +44,7 @@ void Application::initialization()
 	glfwWindowHint(GLFW_OPENGL_PROFILE,
 	GLFW_OPENGL_CORE_PROFILE);  //*/
 
+	glfwWindowHint(GLFW_STENCIL_BITS, 8);
 
 	window = glfwCreateWindow(800, 600, "ZPG", nullptr, nullptr);
 	if (!window)
@@ -164,6 +93,7 @@ void Application::createScenes()
     scenes[4] = SceneFactory::createLitSolarSystem();
     scenes[5] = SceneFactory::createNightForest();
     scenes[6] = SceneFactory::createClassroom();
+	scenes[7] = SceneFactory::createTerrain();
 
     signature = SceneFactory::createSignature();
 
@@ -178,6 +108,9 @@ void Application::switchScene(int index)
 	if (index >= 0 && index < static_cast<int>(scenes.size()) && scenes[index])
 	{
 		activeScene = index;
+		clickMode = ClickMode::Identify;
+		selectedObjectId = 0;
+		pickPending = false;
 		resetMouseTracking();
 	}
 }
@@ -222,11 +155,13 @@ void Application::run()
 
 		const double timeSeconds = currentTime - startTime;
 
-		// Clear color and depth buffer
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		// Draw a triangles
-		scenes[activeScene]->draw(timeSeconds);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+		scenes[activeScene]->draw(timeSeconds, pickPending);
+		processPendingPick(timeSeconds);
+
+		glDisable(GL_DEPTH_TEST);
 		signature->draw(timeSeconds);
+		glEnable(GL_DEPTH_TEST);
 
 		// Display the rendered frame
 		glfwSwapBuffers(window);

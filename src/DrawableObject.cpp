@@ -2,12 +2,14 @@
 #include "Model.h"
 #include "ShaderProgram.h"
 #include "transformations/ITransformation.h"
+#include "transformations/TransformationFactory.h"
 #include "Material.h"
 #include "Texture.h"
 
 #include <utility>
 
-DrawableObject::DrawableObject(Model& model, ShaderProgram& shaderProgram, Material& material) : model(model), shaderProgram(shaderProgram), material(material)
+DrawableObject::DrawableObject(Model& model, ShaderProgram& shaderProgram, Material& material, GLint id, bool selectable)
+	: id(id), selectable(selectable), model(model), shaderProgram(shaderProgram), material(material)
 {
 }
 
@@ -16,13 +18,45 @@ void DrawableObject::setTransformation(std::unique_ptr<ITransformation> value)
 	transformation = std::move(value);
 }
 	
-void DrawableObject::draw(double timeSeconds) const
+void DrawableObject::draw(double timeSeconds, bool writeId) const
 {
-	const glm::mat4 modelMatrix = transformation ? transformation->getMatrix(timeSeconds) : glm::mat4(1.0f);
-	shaderProgram.setUniform("modelMatrix", modelMatrix);
+	shaderProgram.setUniform("modelMatrix", modelMatrixAt(timeSeconds));
+
+	if (writeId)
+	{
+		glStencilFunc(GL_ALWAYS, id, 0xFF);
+	}
 
 	material.apply(shaderProgram);
 	model.draw();
+}
+
+bool DrawableObject::hasId(GLint clickedId) const
+{
+	return id == clickedId;
+}
+
+bool DrawableObject::isSelectable() const
+{
+	return selectable;
+}
+
+void DrawableObject::stopLinePath(double timeSeconds)
+{
+	if (dynamic_cast<LinePathTransformation*>(transformation.get()))
+	{
+		setTransformation(TransformationFactory::makeStatic(modelMatrixAt(timeSeconds)));
+	}
+}
+
+PlaceableModel DrawableObject::savePlaceableModel(double timeSeconds) const
+{
+	return { &model, &shaderProgram, &material, modelMatrixAt(timeSeconds) };
+}
+
+glm::mat4 DrawableObject::modelMatrixAt(double timeSeconds) const
+{
+	return transformation ? transformation->getMatrix(timeSeconds) : glm::mat4(1.0f);
 }
 
 DrawableObject::~DrawableObject() = default;

@@ -6,6 +6,7 @@
 #include "Camera.h"
 #include "Light.h"
 #include "Material.h"
+#include "PlaceableModel.h"
 
 #include <cstddef>
 #include <memory>
@@ -29,21 +30,29 @@ public:
 	Model& addModel(const float* vertices, std::size_t floatCount, VertexFormat format, GLenum drawingMode = GL_TRIANGLES);
 	Material& addMaterial();
 	ShaderProgram& addShaderProgram(const Shader& vertexShader, const Shader& fragmentShader, bool useCamera = true, bool useLighting = false);
-	DrawableObject& addObject(Model& model, ShaderProgram& shaderProgram, Material& material);
+	DrawableObject& addObject(Model& model, ShaderProgram& shaderProgram, Material& material, bool selectable = false);
+	DrawableObject* findObject(GLint id);
 
 	void setSkybox(Model& model, ShaderProgram& shaderProgram, Material& material);
 
-	void draw(double timeSeconds);
+	glm::vec3 unProject(const glm::vec3& pixel, const glm::vec4& viewport) const;
+	void selectPlaceable(const DrawableObject& object, double timeSeconds);
+	bool hasPlaceableModel() const;
+	bool placeModel(const glm::vec3& position);
+
+	void draw(double timeSeconds, bool writeIds = false);
 	void clear();
 
 private:
 	Camera camera;
 	Light light;
+	std::unique_ptr<DrawableObject> skybox;
 
 	std::vector<std::unique_ptr<Model>> models;
 	std::vector<std::unique_ptr<Material>> materials;
 	std::vector<std::unique_ptr<ShaderProgram>> shaderPrograms;
 	std::vector<std::unique_ptr<DrawableObject>> objects;
+	GLint nextId = 1;
 
-	std::unique_ptr<DrawableObject> skybox;
+	PlaceableModel selectedModel;
 };

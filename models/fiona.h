@@ -1,6 +1,5 @@
 #pragma once
 
-// Source OBJ is already Y-up; keep positions and normals in that coordinate system.
 // Vertex format: position (3), normal (3), UV (2).
 const float fiona[] = {
     -0.012555f, 0.533438f, -0.203488f, -0.045901f, -0.032999f, -0.998401f, 0.581208f, 0.079267f,

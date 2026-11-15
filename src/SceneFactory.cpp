@@ -1,9 +1,11 @@
 #include "SceneFactory.h"
-
+#include "Texture.h"
 #include "Scene.h"
 #include "Shader.h"
 #include "transformations/TransformationFactory.h"
 #include "transformations/CompositeTransformation.h"
+
+#include <glm/gtc/matrix_transform.hpp>
 
 #include <clock.h>
 #include <sphere.h>
@@ -15,23 +17,21 @@
 #include <moon.h>
 #include <plain.h>
 #include <rocket.h>
-#include <random>
-
-#include <iterator>
-#include <array>
-#include <memory>
-#include <utility>
-
+#include <terrain.h>
 #include <fiona.h>
 #include <EB408.h>
 #include <door.h>
 #include <desk.h>
 #include <whiteboard.h>
 #include <skybox.h>
+
+#include <iterator>
+#include <array>
+#include <memory>
+#include <utility>
+#include <random>
 #include <algorithm>
 #include <stdexcept>
-#include <glm/gtc/matrix_transform.hpp>
-#include "Texture.h"
 
 void SceneFactory::addSkybox(Scene& scene)
 {
@@ -59,7 +59,7 @@ std::unique_ptr<Scene> SceneFactory::createSignature()
     auto scene = std::make_unique<Scene>();
 
     // Create and compile the vertex and fragment shaders
-    Shader vertex(GL_VERTEX_SHADER, "shaders/transform3D.vert");
+    Shader vertex(GL_VERTEX_SHADER, "shaders/basic.vert");
     Shader fragment(GL_FRAGMENT_SHADER, "shaders/constant.frag");
 
     // Create and link the shader program
@@ -157,7 +157,7 @@ std::unique_ptr<Scene> SceneFactory::createClassroom()
     Model& deskModel = scene->addModel(desk, std::size(desk), VertexFormat::PositionNormalUv);
     Material& deskMaterial = scene->addMaterial();
     deskMaterial.setTexture(std::make_shared<Texture>("models/textures/desk.png"));
-    DrawableObject& deskObject = scene->addObject(deskModel, program, deskMaterial);
+    DrawableObject& deskObject = scene->addObject(deskModel, program, deskMaterial, true);
 
     auto deskTransformation = std::make_unique<CompositeTransformation>();
     deskTransformation->add(TransformationFactory::makeTranslation(-2.5f, 0.02f, 1.5f));
@@ -622,5 +622,53 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
     firefly.setTransformation(std::move(fireflyTransform));
 
     ShaderProgram::unuse();
+    return scene;
+}
+
+std::unique_ptr<Scene> SceneFactory::createTerrain()
+{
+    auto scene = std::make_unique<Scene>();
+    scene->configureCamera(110.0f, 270.0f, glm::vec3(0.0f, 4.0f, 8.0f), 60.0f);
+
+    Shader vertex(GL_VERTEX_SHADER, "shaders/textured_unlit.vert");
+    Shader fragment(GL_FRAGMENT_SHADER, "shaders/textured_unlit.frag");
+    ShaderProgram& program = scene->addShaderProgram(vertex, fragment);
+
+    Model& mesh = scene->addModel(terrain, std::size(terrain), VertexFormat::PositionNormalUv);
+    Material& grass = scene->addMaterial();
+    grass.setTexture(std::make_shared<Texture>("models/textures/grass.png"));
+    DrawableObject& ground = scene->addObject(mesh, program, grass);
+
+    ground.setTransformation(TransformationFactory::makeScale(0.1f));
+
+    Shader treeVertex(GL_VERTEX_SHADER, "shaders/forest.vert");
+    Shader treeFragment(GL_FRAGMENT_SHADER, "shaders/forest.frag");
+    ShaderProgram& treeProgram = scene->addShaderProgram(treeVertex, treeFragment);
+
+    Model& treeMesh = scene->addModel(tree, std::size(tree), VertexFormat::PositionNormal);
+    Material& treeMaterial = scene->addMaterial();
+
+    const glm::vec3 startingTrees[] = {
+        {-2.73f, 0.00f,  0.00f},
+        { 2.73f, 0.00f,  0.00f},
+        {-1.82f, 0.00f, -3.64f},
+        { 0.91f, 0.00f, -2.73f},
+        { 3.64f, 0.38f, -4.55f}
+    };
+
+    for (const glm::vec3& position : startingTrees)
+    {
+        DrawableObject& treeObject = scene->addObject(treeMesh, treeProgram, treeMaterial, true);
+        auto transform = std::make_unique<CompositeTransformation>();
+        transform->add(TransformationFactory::makeTranslation(position.x, position.y, position.z));
+        transform->add(TransformationFactory::makeScale(0.22f));
+        treeObject.setTransformation(std::move(transform));
+
+        if (!scene->hasPlaceableModel())
+        {
+            scene->selectPlaceable(treeObject, 0.0);
+        }
+    }
+
     return scene;
 }

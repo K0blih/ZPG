@@ -2,6 +2,7 @@
 #include "ICameraObserver.h"
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/ext/matrix_projection.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -94,6 +95,11 @@ void Camera::move(float forwardInput, float rightInput, float deltaTime)
 
     updateView();
     notify();
+}
+
+glm::vec3 Camera::unProject(const glm::vec3& pixel, const glm::vec4& viewport) const
+{
+    return glm::unProject(pixel, viewMatrix, projectionMatrix, viewport);
 }
 
 void Camera::updateView()
