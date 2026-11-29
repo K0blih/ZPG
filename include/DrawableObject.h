@@ -11,6 +11,7 @@ class Model;
 class Material;
 class ShaderProgram;
 class ITransformation;
+class Light;
 
 class DrawableObject {
 public:
@@ -20,17 +21,27 @@ public:
 	void setTransformation(std::unique_ptr<ITransformation> value);
 	void draw(double timeSeconds, bool writeId = false) const;
 
+	glm::mat4 modelMatrixAt(double timeSeconds) const;
+
 	bool hasId(GLint clickedId) const;
 	bool isSelectable() const;
 	PlaceableModel savePlaceableModel(double timeSeconds) const;
+
 	void stopLinePath(double timeSeconds);
-	glm::mat4 modelMatrixAt(double timeSeconds) const;
+	void attachLight(Light& light);
+	void updateAttachedLight(double timeSeconds) const;
+	void onIdentifyClick(double timeSeconds);
 private:
 	GLint id;
 	bool selectable;
 	Model& model;
 	ShaderProgram& shaderProgram;
 	Material& material;
+
+	Light* attachedLight = nullptr;
+	bool motionPaused = false;
+	double pausedAt = 0.0;
+	double pausedDuration = 0.0;
 
 	std::unique_ptr<ITransformation> transformation;
 };

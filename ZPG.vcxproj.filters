@@ -12,6 +12,13 @@
     <Filter Include="Shaders">
       <UniqueIdentifier>{cb88524a-693a-42cf-ab0f-4145ec0fa055}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shaders\Lighting" />
+    <Filter Include="Shaders\Lighting\Single Light" />
+    <Filter Include="Shaders\Lighting\Multi Light" />
+    <Filter Include="Shaders\Unlit" />
+    <Filter Include="Shaders\Textures" />
+    <Filter Include="Shaders\Skybox" />
+    <Filter Include="Shaders\Unlit\Forest" />
     <Filter Include="Models">
       <UniqueIdentifier>{ef82c945-b078-4d6d-b6ba-4becf1d269c7}</UniqueIdentifier>
     </Filter>
@@ -25,62 +32,74 @@
   <ItemGroup>
     <None Include=".gitignore" />
     <None Include="README.md" />
-    <None Include="shaders\basic.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\basic.frag">
+      <Filter>Shaders\Unlit</Filter>
     </None>
-    <None Include="shaders\basic.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\basic.vert">
+      <Filter>Shaders\Unlit</Filter>
     </None>
-    <None Include="shaders\transform3D.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\transform3D.vert">
+      <Filter>Shaders\Unlit</Filter>
     </None>
-    <None Include="shaders\sun.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\forest\clock.vert">
+      <Filter>Shaders\Unlit\Forest</Filter>
     </None>
-    <None Include="shaders\clock.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\forest\forest.frag">
+      <Filter>Shaders\Unlit\Forest</Filter>
     </None>
-    <None Include="shaders\clock.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\forest\forest.vert">
+      <Filter>Shaders\Unlit\Forest</Filter>
     </None>
-    <None Include="shaders\forest.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\forest\bush.vert">
+      <Filter>Shaders\Unlit\Forest</Filter>
     </None>
-    <None Include="shaders\forest.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\forest\ground.vert">
+      <Filter>Shaders\Unlit\Forest</Filter>
     </None>
-    <None Include="shaders\bush.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\lighting.vert">
+      <Filter>Shaders\Lighting</Filter>
     </None>
-    <None Include="shaders\ground.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\forest_lit.vert">
+      <Filter>Shaders\Lighting</Filter>
     </None>
-    <None Include="shaders\lighting.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\textured_lighting.vert">
+      <Filter>Shaders\Lighting</Filter>
     </None>
-    <None Include="shaders\lambert.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\single_light\lambert.frag">
+      <Filter>Shaders\Lighting\Single Light</Filter>
     </None>
-    <None Include="shaders\phong.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\multi_light\lambert.frag">
+      <Filter>Shaders\Lighting\Multi Light</Filter>
     </None>
-    <None Include="shaders\blinn.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\single_light\phong.frag">
+      <Filter>Shaders\Lighting\Single Light</Filter>
     </None>
-    <None Include="shaders\constant.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\multi_light\phong.frag">
+      <Filter>Shaders\Lighting\Multi Light</Filter>
     </None>
-    <None Include="shaders\textured_unlit.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\multi_light\textured_phong.frag">
+      <Filter>Shaders\Lighting\Multi Light</Filter>
     </None>
-    <None Include="shaders\textured_unlit.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\single_light\blinn.frag">
+      <Filter>Shaders\Lighting\Single Light</Filter>
     </None>
-    <None Include="shaders\skybox.vert">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\lighting\multi_light\blinn.frag">
+      <Filter>Shaders\Lighting\Multi Light</Filter>
     </None>
-    <None Include="shaders\skybox.frag">
-      <Filter>Shaders</Filter>
+    <None Include="shaders\unlit\constant.frag">
+      <Filter>Shaders\Unlit</Filter>
+    </None>
+    <None Include="shaders\textures\textured_unlit.vert">
+      <Filter>Shaders\Textures</Filter>
+    </None>
+    <None Include="shaders\textures\textured_unlit.frag">
+      <Filter>Shaders\Textures</Filter>
+    </None>
+    <None Include="shaders\skybox\skybox.vert">
+      <Filter>Shaders\Skybox</Filter>
+    </None>
+    <None Include="shaders\skybox\skybox.frag">
+      <Filter>Shaders\Skybox</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -204,6 +223,9 @@
     <ClInclude Include="models\door.h">
       <Filter>Models</Filter>
     </ClInclude>
+    <ClInclude Include="include\transformations\BezierPathTransformation.h">
+      <Filter>Header Files\Transformations</Filter>
+    </ClInclude>
     <ClInclude Include="include\transformations\LinePathTransformation.h">
       <Filter>Header Files\Transformations</Filter>
     </ClInclude>
@@ -268,6 +290,9 @@
     </ClCompile>
     <ClCompile Include="src\Image.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\BezierPathTransformation.cpp">
+      <Filter>Source Files\Transformations</Filter>
     </ClCompile>
     <ClCompile Include="src\transformations\LinePathTransformation.cpp">
       <Filter>Source Files\Transformations</Filter>

@@ -4,6 +4,7 @@
 #include <vector>
 
 class ICameraObserver;
+class Light;
 
 class Camera {
 public:
@@ -24,6 +25,8 @@ public:
     void move(float forwardInput, float rightInput, float deltaTime);
 
     glm::vec3 unProject(const glm::vec3& pixel, const glm::vec4& viewport) const;
+
+    void aimFlashlight(Light& flashlight) const;
 
 private:
     void updateView();

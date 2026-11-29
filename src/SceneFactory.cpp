@@ -16,6 +16,7 @@
 #include <earth.h>
 #include <moon.h>
 #include <plain.h>
+#include <plain_uv.h>
 #include <rocket.h>
 #include <terrain.h>
 #include <fiona.h>
@@ -32,11 +33,12 @@
 #include <random>
 #include <algorithm>
 #include <stdexcept>
+#include <vector>
 
 void SceneFactory::addSkybox(Scene& scene)
 {
-    Shader skyVertex(GL_VERTEX_SHADER, "shaders/skybox.vert");
-    Shader skyFragment(GL_FRAGMENT_SHADER, "shaders/skybox.frag");
+    Shader skyVertex(GL_VERTEX_SHADER, "shaders/skybox/skybox.vert");
+    Shader skyFragment(GL_FRAGMENT_SHADER, "shaders/skybox/skybox.frag");
     ShaderProgram& skyProgram = scene.addShaderProgram(skyVertex, skyFragment, true, false);
     Model& skyModel = scene.addModel(skybox, std::size(skybox), VertexFormat::PositionNormalUv);
 
@@ -59,8 +61,8 @@ std::unique_ptr<Scene> SceneFactory::createSignature()
     auto scene = std::make_unique<Scene>();
 
     // Create and compile the vertex and fragment shaders
-    Shader vertex(GL_VERTEX_SHADER, "shaders/basic.vert");
-    Shader fragment(GL_FRAGMENT_SHADER, "shaders/constant.frag");
+    Shader vertex(GL_VERTEX_SHADER, "shaders/unlit/basic.vert");
+    Shader fragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
 
     // Create and link the shader program
     ShaderProgram& program = scene->addShaderProgram(vertex, fragment, false);
@@ -90,8 +92,8 @@ std::unique_ptr<Scene> SceneFactory::createFiona()
 
     scene->configureCamera(90.0f, 270.0f, glm::vec3(0.0f, 0.9f, 4.0f), 60.0f);
 
-    Shader vertexShader(GL_VERTEX_SHADER, "shaders/textured_unlit.vert");
-    Shader fragmentShader(GL_FRAGMENT_SHADER, "shaders/textured_unlit.frag");
+    Shader vertexShader(GL_VERTEX_SHADER, "shaders/textures/textured_unlit.vert");
+    Shader fragmentShader(GL_FRAGMENT_SHADER, "shaders/textures/textured_unlit.frag");
     ShaderProgram& program = scene->addShaderProgram(vertexShader, fragmentShader, true, false);
 
     Model& model = scene->addModel(fiona, std::size(fiona), VertexFormat::PositionNormalUv);
@@ -123,8 +125,8 @@ std::unique_ptr<Scene> SceneFactory::createClassroom()
 
     scene->configureCamera(90.0f, 205.0f, glm::vec3(0.5f, 1.65f, 5.8f), 65.0f);
 
-    Shader vertexShader(GL_VERTEX_SHADER, "shaders/textured_unlit.vert");
-    Shader fragmentShader(GL_FRAGMENT_SHADER, "shaders/textured_unlit.frag");
+    Shader vertexShader(GL_VERTEX_SHADER, "shaders/textures/textured_unlit.vert");
+    Shader fragmentShader(GL_FRAGMENT_SHADER, "shaders/textures/textured_unlit.frag");
     ShaderProgram& program = scene->addShaderProgram(vertexShader, fragmentShader, true, false);
 
     Model& roomModel = scene->addModel(EB408, std::size(EB408), VertexFormat::PositionNormalUv);
@@ -175,23 +177,21 @@ std::unique_ptr<Scene> SceneFactory::createForest()
     auto scene = std::make_unique<Scene>();
 
     // Create and compile the vertex and fragment shaders
-    Shader treeVertex(GL_VERTEX_SHADER, "shaders/forest.vert");
-    Shader bushVertex(GL_VERTEX_SHADER, "shaders/bush.vert");
-    Shader groundVertex(GL_VERTEX_SHADER, "shaders/ground.vert");
-    Shader forestFragment(GL_FRAGMENT_SHADER, "shaders/forest.frag");
+    Shader treeVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/forest.vert");
+    Shader bushVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/bush.vert");
+    Shader groundVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/ground.vert");
+    Shader forestFragment(GL_FRAGMENT_SHADER, "shaders/unlit/forest/forest.frag");
 
-    Shader clockVertex(GL_VERTEX_SHADER, "shaders/clock.vert");
-    Shader clockFragment(GL_FRAGMENT_SHADER, "shaders/clock.frag");
-
-    Shader basicVertex(GL_VERTEX_SHADER, "shaders/transform3D.vert");
-    Shader sunFragment(GL_FRAGMENT_SHADER, "shaders/sun.frag");
+    Shader clockVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/clock.vert");
+    Shader basicVertex(GL_VERTEX_SHADER, "shaders/unlit/transform3D.vert");
+    Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
 
     // Create and link the shader program
     ShaderProgram& treeProgram = scene->addShaderProgram(treeVertex, forestFragment);
     ShaderProgram& bushProgram = scene->addShaderProgram(bushVertex, forestFragment);
     ShaderProgram& groundProgram = scene->addShaderProgram(groundVertex, forestFragment);
-    ShaderProgram& clockProgram = scene->addShaderProgram(clockVertex, clockFragment);
-    ShaderProgram& sunProgram = scene->addShaderProgram(basicVertex, sunFragment);
+    ShaderProgram& clockProgram = scene->addShaderProgram(clockVertex, constantFragment);
+    ShaderProgram& sunProgram = scene->addShaderProgram(basicVertex, constantFragment);
 
     Model& treeMesh = scene->addModel(tree, std::size(tree), VertexFormat::PositionNormal);
     Model& bushMesh = scene->addModel(bushes, std::size(bushes), VertexFormat::PositionNormal);
@@ -199,7 +199,6 @@ std::unique_ptr<Scene> SceneFactory::createForest()
 	Model& clockMesh = scene->addModel(clockModel, std::size(clockModel), VertexFormat::PositionNormalColor);
     Model& sphereMesh = scene->addModel(sphere, std::size(sphere), VertexFormat::PositionNormal);
 
-    // These shaders currently supply their own colors.
     Material& forestMaterial = scene->addMaterial();
     forestMaterial.setUseVertexColor(true);
     Material& sunMaterial = scene->addMaterial();
@@ -294,8 +293,8 @@ std::unique_ptr<Scene> SceneFactory::createSolarSystem()
 {
     auto scene = std::make_unique<Scene>();
 
-	Shader vertex(GL_VERTEX_SHADER, "shaders/transform3D.vert");
-	Shader basicFragment(GL_FRAGMENT_SHADER, "shaders/basic.frag");
+	Shader vertex(GL_VERTEX_SHADER, "shaders/unlit/transform3D.vert");
+	Shader basicFragment(GL_FRAGMENT_SHADER, "shaders/unlit/basic.frag");
 
 	ShaderProgram& basic = scene->addShaderProgram(vertex, basicFragment);
 
@@ -359,14 +358,15 @@ std::unique_ptr<Scene> SceneFactory::createSolarSystem()
 std::unique_ptr<Scene> SceneFactory::createLightingTest()
 {
     auto scene = std::make_unique<Scene>();
+    scene->addLight();
 
     scene->configureCamera(179.0f, 270.0f, glm::vec3(0.0f, 10.0f, 0.175f), 45.0f);
 
-    Shader vertex(GL_VERTEX_SHADER, "shaders/lighting.vert");
-    Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/constant.frag");
-    Shader lambertFragment(GL_FRAGMENT_SHADER, "shaders/lambert.frag");
-    Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/phong.frag");
-    Shader blinnFragment(GL_FRAGMENT_SHADER, "shaders/blinn.frag");
+    Shader vertex(GL_VERTEX_SHADER, "shaders/lighting/lighting.vert");
+    Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
+    Shader lambertFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/lambert.frag");
+    Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/phong.frag");
+    Shader blinnFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/blinn.frag");
 
     ShaderProgram& constantProgram = scene->addShaderProgram(vertex, constantFragment);
     ShaderProgram& lambertProgram = scene->addShaderProgram(vertex, lambertFragment, true, true);
@@ -433,13 +433,14 @@ std::unique_ptr<Scene> SceneFactory::createLightingTest()
 std::unique_ptr<Scene> SceneFactory::createLitSolarSystem()
 {
     auto scene = std::make_unique<Scene>();
+    scene->addLight();  // White point light at the origin.
 
     scene->configureCamera(125.0f, 270.0f, glm::vec3(0.0f, 9.0f, 13.0f), 60.0f);
 
-	Shader lightingVertex(GL_VERTEX_SHADER, "shaders/lighting.vert");
-	Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/constant.frag");
-	Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/phong.frag");
-	Shader blinnFragment(GL_FRAGMENT_SHADER, "shaders/blinn.frag");
+	Shader lightingVertex(GL_VERTEX_SHADER, "shaders/lighting/lighting.vert");
+	Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
+	Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/phong.frag");
+	Shader blinnFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/blinn.frag");
 
 	ShaderProgram& constantProgram = scene->addShaderProgram(lightingVertex, constantFragment);
 	ShaderProgram& phongProgram = scene->addShaderProgram(lightingVertex, phongFragment, true, true);
@@ -526,21 +527,28 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 {
     auto scene = std::make_unique<Scene>();
 
-    scene->configureCamera(100.0f, 270.0f, glm::vec3(0.0f, 1.5f, 3.0f), 60.0f);
+    scene->configureCamera(99.0f, 270.0f, glm::vec3(0.0f, 0.75f, 1.7f), 60.0f);
 
-    const glm::vec3 fireflyPosition(0.0f, 0.6f, -3.0f);
     const glm::vec3 fireflyColor(1.0f, 0.95f, 0.55f);
-    scene->configureLight(fireflyPosition, fireflyColor, 1.0f, 0.7f, 1.8f);
+    Light& moon = scene->addLight(LightType::Directional);
+    moon.setDirection(glm::vec3(-0.3f, -1.0f, -0.2f));
+    moon.setColor(glm::vec3(0.108f, 0.144f, 0.240f));
+    scene->addFlashlight();
 
-    Shader vertex(GL_VERTEX_SHADER, "shaders/lighting.vert");
-    Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/phong.frag");
-    Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/constant.frag");
+    Shader vertex(GL_VERTEX_SHADER, "shaders/lighting/lighting.vert");
+    Shader treeVertex(GL_VERTEX_SHADER, "shaders/lighting/forest_lit.vert");
+    Shader groundVertex(GL_VERTEX_SHADER, "shaders/lighting/textured_lighting.vert");
+    Shader phongFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/phong.frag");
+    Shader texturedPhong(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/textured_phong.frag");
+    Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
 
-    ShaderProgram& forestProgram = scene->addShaderProgram(vertex, phongFragment, true, true);
+    ShaderProgram& bushProgram = scene->addShaderProgram(vertex, phongFragment, true, true);
+    ShaderProgram& groundProgram = scene->addShaderProgram(groundVertex, texturedPhong, true, true);
+    ShaderProgram& treeProgram = scene->addShaderProgram(treeVertex, phongFragment, true, true);
     ShaderProgram& fireflyProgram = scene->addShaderProgram(vertex, constantFragment);
 
     Material& treeMaterial = scene->addMaterial();
-    treeMaterial.setColor(glm::vec3(0.18f, 0.40f, 0.12f));
+    treeMaterial.setUseVertexColor(true);
     treeMaterial.setAmbientStrength(0.015f);
     treeMaterial.setSpecularStrength(0.1f);
     treeMaterial.setShininess(16.0f);
@@ -552,7 +560,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
     bushMaterial.setShininess(8.0f);
 
     Material& groundMaterial = scene->addMaterial();
-    groundMaterial.setColor(glm::vec3(0.25f, 0.20f, 0.12f));
+    groundMaterial.setTexture(std::make_shared<Texture>("models/textures/grass.png"));
     groundMaterial.setAmbientStrength(0.015f);
     groundMaterial.setSpecularStrength(0.05f);
     groundMaterial.setShininess(8.0f);
@@ -562,10 +570,10 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 
     Model& treeMesh = scene->addModel(tree, std::size(tree), VertexFormat::PositionNormal);
     Model& bushMesh = scene->addModel(bushes, std::size(bushes), VertexFormat::PositionNormal);
-    Model& groundMesh = scene->addModel(plain, std::size(plain), VertexFormat::PositionNormal);
+    Model& groundMesh = scene->addModel(plain_uv, std::size(plain_uv), VertexFormat::PositionNormalUv);
     Model& fireflyMesh = scene->addModel(sphere, std::size(sphere), VertexFormat::PositionNormal);
 
-    DrawableObject& ground = scene->addObject(groundMesh, forestProgram, groundMaterial);
+    DrawableObject& ground = scene->addObject(groundMesh, groundProgram, groundMaterial);
     auto groundTransform = std::make_unique<CompositeTransformation>();
     groundTransform->add(TransformationFactory::makeTranslation(0.0f, -0.9f, -5.0f));
     groundTransform->add(TransformationFactory::makeScale(6.0f, 1.0f, 7.0f));
@@ -582,7 +590,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
     // 80 trees with random positions, rotations and scales.
     for (int i = 0; i < 80; i++)
     {
-        DrawableObject& treeObject = scene->addObject(treeMesh, forestProgram, treeMaterial);
+        DrawableObject& treeObject = scene->addObject(treeMesh, treeProgram, treeMaterial);
 
         const float x = -4.5f + (i % 10) + jitter(generator);
         const float z = -1.0f - (i / 10) * 1.25f + jitter(generator);
@@ -599,7 +607,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
     // 24 bushes spread across the ground.
     for (int i = 0; i < 24; i++)
     {
-        DrawableObject& bushObject = scene->addObject(bushMesh, forestProgram, bushMaterial);
+        DrawableObject& bushObject = scene->addObject(bushMesh, bushProgram, bushMaterial);
 
         const float x = randomBushX(generator);
         const float z = randomBushZ(generator);
@@ -614,12 +622,49 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
         bushObject.setTransformation(std::move(transformation));
     }
 
-    // The visible firefly and the point light share the same world position.
-    DrawableObject& firefly = scene->addObject(fireflyMesh, fireflyProgram, fireflyMaterial);
-    auto fireflyTransform = std::make_unique<CompositeTransformation>();
-    fireflyTransform->add(TransformationFactory::makeTranslation(fireflyPosition.x, fireflyPosition.y, fireflyPosition.z));
-    fireflyTransform->add(TransformationFactory::makeScale(0.06f));
-    firefly.setTransformation(std::move(fireflyTransform));
+    const glm::vec3 fireflyCenters[] = {
+        { 0.1f, 0.45f, -0.3f},
+        {-1.2f, 0.35f, -2.5f},
+        { 1.3f, 0.55f, -3.8f},
+        {-2.1f, 0.25f, -5.1f},
+        { 0.2f, 0.70f, -6.4f},
+        { 2.0f, 0.40f, -7.8f}
+    };
+
+    std::uniform_real_distribution<float> randomRadius(0.25f, 0.65f);
+    std::uniform_real_distribution<float> randomTilt(-40.0f, 40.0f);
+    std::uniform_real_distribution<double> randomSecondsPerArc(4.0, 8.0);
+
+    for (const glm::vec3& center : fireflyCenters)
+    {
+        Light& point = scene->addLight(LightType::Point);
+        point.setColor(fireflyColor);
+        point.setAttenuation(1.0f, 0.7f, 1.8f);
+
+        DrawableObject& firefly = scene->addObject(fireflyMesh, fireflyProgram, fireflyMaterial);
+        firefly.attachLight(point);
+
+        const float radius = randomRadius(generator);
+        const float tilt = randomTilt(generator);
+        const double secondsPerArc = randomSecondsPerArc(generator);
+
+        const std::vector<glm::vec3> points = {
+            { radius, 0.0f,    0.0f},
+            { radius, 0.0f, -radius},
+            {-radius, 0.0f, -radius},
+            {-radius, 0.0f,    0.0f},  // Shared endpoint of the two arcs.
+            {-radius, 0.0f,  radius},
+            { radius, 0.0f,  radius},
+            { radius, 0.0f,    0.0f}
+        };
+
+        auto orbit = std::make_unique<CompositeTransformation>();
+        orbit->add(TransformationFactory::makeTranslation(center.x, center.y, center.z));
+        orbit->add(TransformationFactory::makeRotation(tilt, 1.0f, 0.0f, 0.0f));
+        orbit->add(TransformationFactory::makeBezierPath(points, secondsPerArc));
+        orbit->add(TransformationFactory::makeScale(0.055f));
+        firefly.setTransformation(std::move(orbit));
+    }
 
     ShaderProgram::unuse();
     return scene;
@@ -630,8 +675,8 @@ std::unique_ptr<Scene> SceneFactory::createTerrain()
     auto scene = std::make_unique<Scene>();
     scene->configureCamera(110.0f, 270.0f, glm::vec3(0.0f, 4.0f, 8.0f), 60.0f);
 
-    Shader vertex(GL_VERTEX_SHADER, "shaders/textured_unlit.vert");
-    Shader fragment(GL_FRAGMENT_SHADER, "shaders/textured_unlit.frag");
+    Shader vertex(GL_VERTEX_SHADER, "shaders/textures/textured_unlit.vert");
+    Shader fragment(GL_FRAGMENT_SHADER, "shaders/textures/textured_unlit.frag");
     ShaderProgram& program = scene->addShaderProgram(vertex, fragment);
 
     Model& mesh = scene->addModel(terrain, std::size(terrain), VertexFormat::PositionNormalUv);
@@ -641,8 +686,8 @@ std::unique_ptr<Scene> SceneFactory::createTerrain()
 
     ground.setTransformation(TransformationFactory::makeScale(0.1f));
 
-    Shader treeVertex(GL_VERTEX_SHADER, "shaders/forest.vert");
-    Shader treeFragment(GL_FRAGMENT_SHADER, "shaders/forest.frag");
+    Shader treeVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/forest.vert");
+    Shader treeFragment(GL_FRAGMENT_SHADER, "shaders/unlit/forest/forest.frag");
     ShaderProgram& treeProgram = scene->addShaderProgram(treeVertex, treeFragment);
 
     Model& treeMesh = scene->addModel(tree, std::size(tree), VertexFormat::PositionNormal);

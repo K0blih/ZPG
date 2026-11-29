@@ -44,3 +44,8 @@ std::unique_ptr<LinePathTransformation> TransformationFactory::makeLinePath(
 {
     return std::make_unique<LinePathTransformation>(modelMatrix, from, to, startTime);
 }
+
+std::unique_ptr<BezierPathTransformation> TransformationFactory::makeBezierPath(const std::vector<glm::vec3>& points, double secondsPerArc)
+{
+    return std::make_unique<BezierPathTransformation>(points, secondsPerArc);
+}

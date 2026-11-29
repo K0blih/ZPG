@@ -54,6 +54,10 @@ void Application::handleKey(int key, int action)
 	{
 		heldKeys[key] = true;
 
+		if (key == GLFW_KEY_L) {
+			scenes[activeScene]->toggleFlashlight();
+		}
+
 		if (key == GLFW_KEY_C || key == GLFW_KEY_F || (key == GLFW_KEY_V && scenes[activeScene]->hasPlaceableModel()))
 		{
 			selectedObjectId = 0;
@@ -148,7 +152,7 @@ void Application::handleSceneClick(GLint id, int x, int y, int width, int height
 
 	if (clickMode == ClickMode::Identify)
 	{
-		hit->stopLinePath(timeSeconds);
+		hit->onIdentifyClick(timeSeconds);
 		return;
 	}
 

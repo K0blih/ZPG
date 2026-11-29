@@ -1,5 +1,6 @@
 #include "Camera.h"
 #include "ICameraObserver.h"
+#include "Light.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/ext/matrix_projection.hpp>
@@ -100,6 +101,12 @@ void Camera::move(float forwardInput, float rightInput, float deltaTime)
 glm::vec3 Camera::unProject(const glm::vec3& pixel, const glm::vec4& viewport) const
 {
     return glm::unProject(pixel, viewMatrix, projectionMatrix, viewport);
+}
+
+void Camera::aimFlashlight(Light& flashlight) const
+{
+    flashlight.setPosition(eye);
+    flashlight.setDirection(target);
 }
 
 void Camera::updateView()

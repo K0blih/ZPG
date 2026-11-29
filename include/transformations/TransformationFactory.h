@@ -3,6 +3,7 @@
 #include "StaticTransformation.h"
 #include "DynamicTransformation.h"
 #include "LinePathTransformation.h"
+#include "BezierPathTransformation.h"
 
 #include <memory>
 
@@ -21,4 +22,5 @@ public:
     static std::unique_ptr<LinePathTransformation> makeLinePath(
         const glm::mat4& modelMatrix, const glm::vec3& from, const glm::vec3& to, double startTime
     );
+    static std::unique_ptr<BezierPathTransformation> makeBezierPath(const std::vector<glm::vec3>& points, double secondsPerArc);
 };

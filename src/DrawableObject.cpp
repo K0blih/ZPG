@@ -5,6 +5,7 @@
 #include "transformations/TransformationFactory.h"
 #include "Material.h"
 #include "Texture.h"
+#include "Light.h"
 
 #include <utility>
 
@@ -16,6 +17,9 @@ DrawableObject::DrawableObject(Model& model, ShaderProgram& shaderProgram, Mater
 void DrawableObject::setTransformation(std::unique_ptr<ITransformation> value)
 {
 	transformation = std::move(value);
+	motionPaused = false;
+	pausedAt = 0.0;
+	pausedDuration = 0.0;
 }
 	
 void DrawableObject::draw(double timeSeconds, bool writeId) const
@@ -49,6 +53,36 @@ void DrawableObject::stopLinePath(double timeSeconds)
 	}
 }
 
+void DrawableObject::attachLight(Light& light)
+{
+	attachedLight = &light;
+}
+
+void DrawableObject::updateAttachedLight(double timeSeconds) const
+{
+	if (attachedLight) {
+		const glm::mat4 pose = modelMatrixAt(timeSeconds);
+		attachedLight->setPosition(glm::vec3(pose[3]));
+	}
+}
+
+void DrawableObject::onIdentifyClick(double timeSeconds)
+{
+	if (!attachedLight) {
+		stopLinePath(timeSeconds);
+		return;
+	}
+
+	if (motionPaused) {
+		pausedDuration += timeSeconds - pausedAt;
+	}
+	else {
+		pausedAt = timeSeconds;
+	}
+
+	motionPaused = !motionPaused;
+}
+
 PlaceableModel DrawableObject::savePlaceableModel(double timeSeconds) const
 {
 	return { &model, &shaderProgram, &material, modelMatrixAt(timeSeconds) };
@@ -56,7 +90,8 @@ PlaceableModel DrawableObject::savePlaceableModel(double timeSeconds) const
 
 glm::mat4 DrawableObject::modelMatrixAt(double timeSeconds) const
 {
-	return transformation ? transformation->getMatrix(timeSeconds) : glm::mat4(1.0f);
+	const double motionTime = (motionPaused ? pausedAt : timeSeconds) - pausedDuration;
+	return transformation ? transformation->getMatrix(motionTime) : glm::mat4(1.0f);
 }
 
 DrawableObject::~DrawableObject() = default;

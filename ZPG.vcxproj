@@ -145,25 +145,29 @@
   <ItemGroup>
     <None Include=".gitignore" />
     <None Include="README.md" />
-    <None Include="shaders\basic.frag" />
-    <None Include="shaders\basic.vert" />
-    <None Include="shaders\blinn.frag" />
-    <None Include="shaders\bush.vert" />
-    <None Include="shaders\clock.frag" />
-    <None Include="shaders\clock.vert" />
-    <None Include="shaders\constant.frag" />
-    <None Include="shaders\textured_unlit.frag" />
-    <None Include="shaders\textured_unlit.vert" />
-    <None Include="shaders\skybox.frag" />
-    <None Include="shaders\skybox.vert" />
-    <None Include="shaders\forest.frag" />
-    <None Include="shaders\forest.vert" />
-    <None Include="shaders\ground.vert" />
-    <None Include="shaders\lambert.frag" />
-    <None Include="shaders\lighting.vert" />
-    <None Include="shaders\phong.frag" />
-    <None Include="shaders\sun.frag" />
-    <None Include="shaders\transform3D.vert" />
+    <None Include="shaders\unlit\basic.frag" />
+    <None Include="shaders\unlit\basic.vert" />
+    <None Include="shaders\lighting\single_light\blinn.frag" />
+    <None Include="shaders\lighting\multi_light\blinn.frag" />
+    <None Include="shaders\unlit\forest\bush.vert" />
+    <None Include="shaders\unlit\forest\clock.vert" />
+    <None Include="shaders\unlit\constant.frag" />
+    <None Include="shaders\textures\textured_unlit.frag" />
+    <None Include="shaders\textures\textured_unlit.vert" />
+    <None Include="shaders\skybox\skybox.frag" />
+    <None Include="shaders\skybox\skybox.vert" />
+    <None Include="shaders\unlit\forest\forest.frag" />
+    <None Include="shaders\unlit\forest\forest.vert" />
+    <None Include="shaders\unlit\forest\ground.vert" />
+    <None Include="shaders\lighting\single_light\lambert.frag" />
+    <None Include="shaders\lighting\multi_light\lambert.frag" />
+    <None Include="shaders\lighting\lighting.vert" />
+    <None Include="shaders\lighting\forest_lit.vert" />
+    <None Include="shaders\lighting\textured_lighting.vert" />
+    <None Include="shaders\lighting\single_light\phong.frag" />
+    <None Include="shaders\lighting\multi_light\phong.frag" />
+    <None Include="shaders\lighting\multi_light\textured_phong.frag" />
+    <None Include="shaders\unlit\transform3D.vert" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Application.h" />
@@ -186,6 +190,7 @@
     <ClInclude Include="include\transformations\CompositeTransformation.h" />
     <ClInclude Include="include\transformations\DynamicTransformation.h" />
     <ClInclude Include="include\transformations\ITransformation.h" />
+    <ClInclude Include="include\transformations\BezierPathTransformation.h" />
     <ClInclude Include="include\transformations\LinePathTransformation.h" />
     <ClInclude Include="include\transformations\StaticTransformation.h" />
     <ClInclude Include="include\transformations\TransformationFactory.h" />
@@ -218,6 +223,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\ApplicationInput.cpp" />
+    <ClCompile Include="src\transformations\BezierPathTransformation.cpp" />
     <ClCompile Include="src\transformations\LinePathTransformation.cpp" />
     <ClCompile Include="src\Application.cpp" />
     <ClCompile Include="src\Callbacks.cpp" />

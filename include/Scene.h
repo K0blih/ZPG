@@ -22,6 +22,9 @@ public:
 
 	void configureCamera(float alphaDegrees, float fiDegrees, const glm::vec3& position, float fieldOfViewDegrees);
 	void configureLight(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic);
+	Light& addLight(LightType type = LightType::Point);
+	void addFlashlight();
+	void toggleFlashlight();
 
 	void rotateCamera(float deltaX, float deltaY);
 	void resizeCamera(int width, int height);
@@ -45,7 +48,10 @@ public:
 
 private:
 	Camera camera;
-	Light light;
+	int MaxLights = 10;
+	std::vector<std::unique_ptr<Light>> lights;
+	std::vector<ShaderProgram*> lightingPrograms;
+	Light* flashlight = nullptr;
 	std::unique_ptr<DrawableObject> skybox;
 
 	std::vector<std::unique_ptr<Model>> models;

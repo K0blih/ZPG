@@ -166,13 +166,15 @@ void ShaderProgram::onCameraChanged(const glm::mat4& viewMatrix, const glm::mat4
 	}
 }
 
-void ShaderProgram::onLightChanged(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic)
+void ShaderProgram::onLightChanged(int index, const LightData& light)
 {
-	setUniform("lightPosition", position);
-	setUniform("lightColor", color);
-	setUniform("attenuationConstant", constant);
-	setUniform("attenuationLinear", linear);
-	setUniform("attenuationQuadratic", quadratic);
+	const std::string prefix = "lights[" + std::to_string(index) + "].";
+
+	setUniform((prefix + "type").c_str(), static_cast<int>(light.type));
+	setUniform((prefix + "position").c_str(), light.position);
+	setUniform((prefix + "direction").c_str(), light.direction);
+	setUniform((prefix + "attenuation").c_str(), light.attenuation);
+	setUniform((prefix + "color").c_str(), light.enabled ? light.color : glm::vec3(0.0f));
 }
 
 ShaderProgram::~ShaderProgram()

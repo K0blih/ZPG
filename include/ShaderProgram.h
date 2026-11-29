@@ -33,7 +33,7 @@ public:
 	void updateTimeUniform() const;
 
 	void onCameraChanged(const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, const glm::vec3& position) override;
-	void onLightChanged(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic) override;
+	void onLightChanged(int index, const LightData& light) override;
 
 private:
 	GLint findUniformLocation(const char* name) const;

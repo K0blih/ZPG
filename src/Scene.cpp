@@ -15,9 +15,43 @@ void Scene::configureCamera(float alphaDegrees, float fiDegrees, const glm::vec3
 
 void Scene::configureLight(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic)
 {
+    Light& light = lights.empty() ? addLight() : *lights.front();
 	light.setPosition(position);
 	light.setColor(color);
 	light.setAttenuation(constant, linear, quadratic);
+}
+
+Light& Scene::addLight(LightType type)
+{
+    const int index = static_cast<int>(lights.size());
+    if (index >= MaxLights) {
+        throw std::runtime_error("Scene exceeds MaxLights");
+    }
+
+    lights.push_back(std::make_unique<Light>(index, type));
+    Light& light = *lights.back();
+    for (ShaderProgram* program : lightingPrograms) {
+        light.subscribe(*program);
+        program->setUniform("numberOfLights", static_cast<int>(lights.size()));
+    }
+    return light;
+}
+
+void Scene::addFlashlight()
+{
+    if (flashlight) {
+        return;
+    }
+
+    flashlight = &addLight(LightType::Spot);
+    flashlight->toggle();
+}
+
+void Scene::toggleFlashlight()
+{
+    if (flashlight) {
+        flashlight->toggle();
+    }
 }
 
 void Scene::rotateCamera(float deltaX, float deltaY)
@@ -66,7 +100,11 @@ ShaderProgram& Scene::addShaderProgram(const Shader& vertexShader, const Shader&
 	}
 
     if (useLighting) {
-        light.subscribe(result);
+        lightingPrograms.push_back(&result);
+        for (const auto& light : lights) {
+            light->subscribe(result);
+        }
+        result.setUniform("numberOfLights", static_cast<int>(lights.size()));
     }
 
     return result;
@@ -145,6 +183,15 @@ void Scene::draw(double timeSeconds, bool writeIds)
         glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
     }
 
+    if (flashlight) {
+        camera.aimFlashlight(*flashlight);
+    }
+
+    for (const auto& object : objects)
+    {
+        object->updateAttachedLight(timeSeconds);
+    }
+
     for (const auto& object : objects)
     {
         object->draw(timeSeconds, writeIds);
@@ -169,8 +216,15 @@ void Scene::clear()
 {
     for (const auto& program : shaderPrograms) {
         camera.unsubscribe(*program);
-		light.unsubscribe(*program);
     }
+    for (ShaderProgram* program : lightingPrograms) {
+        for (const auto& light : lights) {
+            light->unsubscribe(*program);
+        }
+    }
+    flashlight = nullptr;
+    lightingPrograms.clear();
+    lights.clear();
     selectedModel = {};
     skybox.reset();
     objects.clear();
