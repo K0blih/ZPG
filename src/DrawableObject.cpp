@@ -2,7 +2,6 @@
 #include "Model.h"
 #include "ShaderProgram.h"
 #include "transformations/ITransformation.h"
-#include "transformations/TransformationFactory.h"
 #include "Material.h"
 #include "Texture.h"
 #include "Light.h"
@@ -45,14 +44,6 @@ bool DrawableObject::isSelectable() const
 	return selectable;
 }
 
-void DrawableObject::stopLinePath(double timeSeconds)
-{
-	if (dynamic_cast<LinePathTransformation*>(transformation.get()))
-	{
-		setTransformation(TransformationFactory::makeStatic(modelMatrixAt(timeSeconds)));
-	}
-}
-
 void DrawableObject::attachLight(Light& light)
 {
 	attachedLight = &light;
@@ -66,21 +57,25 @@ void DrawableObject::updateAttachedLight(double timeSeconds) const
 	}
 }
 
+void DrawableObject::enablePauseOnClick()
+{
+	pauseOnClick = true;
+}
+
 void DrawableObject::onIdentifyClick(double timeSeconds)
 {
-	if (!attachedLight) {
-		stopLinePath(timeSeconds);
+	if (!pauseOnClick) {
 		return;
 	}
 
 	if (motionPaused) {
 		pausedDuration += timeSeconds - pausedAt;
+		motionPaused = false;
 	}
 	else {
 		pausedAt = timeSeconds;
+		motionPaused = true;
 	}
-
-	motionPaused = !motionPaused;
 }
 
 PlaceableModel DrawableObject::savePlaceableModel(double timeSeconds) const

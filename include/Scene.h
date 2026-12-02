@@ -21,7 +21,6 @@ public:
 	Scene& operator=(const Scene&) = delete;
 
 	void configureCamera(float alphaDegrees, float fiDegrees, const glm::vec3& position, float fieldOfViewDegrees);
-	void configureLight(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic);
 	Light& addLight(LightType type = LightType::Point);
 	void addFlashlight();
 	void toggleFlashlight();

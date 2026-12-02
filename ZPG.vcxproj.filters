@@ -25,6 +25,7 @@
     <Filter Include="Header Files\Transformations">
       <UniqueIdentifier>{4254c9d3-9d54-4e97-85a7-5f35715e5538}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Scenes" />
     <Filter Include="Source Files\Transformations">
       <UniqueIdentifier>{c995faa6-3ddf-4b9b-92a4-59286c138246}</UniqueIdentifier>
     </Filter>
@@ -48,6 +49,9 @@
       <Filter>Shaders\Unlit\Forest</Filter>
     </None>
     <None Include="shaders\unlit\forest\forest.vert">
+      <Filter>Shaders\Unlit\Forest</Filter>
+    </None>
+    <None Include="shaders\unlit\forest\instanced.vert">
       <Filter>Shaders\Unlit\Forest</Filter>
     </None>
     <None Include="shaders\unlit\forest\bush.vert">
@@ -229,9 +233,6 @@
     <ClInclude Include="include\transformations\LinePathTransformation.h">
       <Filter>Header Files\Transformations</Filter>
     </ClInclude>
-    <ClInclude Include="include\ClickMode.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\PlaceableModel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -284,6 +285,42 @@
     </ClCompile>
     <ClCompile Include="src\SceneFactory.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\BezierTrackScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\ClassroomScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\FionaScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\ForestScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\InstancedForestScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\LightingTestScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\LitSolarSystemScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\NightForestScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\SignatureScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\SolarSystemScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\TerrainScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\TriangleScene.cpp">
+      <Filter>Source Files\Scenes</Filter>
     </ClCompile>
     <ClCompile Include="src\Texture.cpp">
       <Filter>Source Files</Filter>

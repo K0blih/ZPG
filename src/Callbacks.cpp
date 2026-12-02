@@ -52,6 +52,15 @@ namespace {
 		case GLFW_KEY_8:
 			app->switchScene(7);
 			break;
+		case GLFW_KEY_9:
+			app->switchScene(8);
+			break;
+		case GLFW_KEY_0:
+			app->switchScene(9);
+			break;
+		case GLFW_KEY_MINUS:
+			app->switchScene(10);
+			break;
 		}
 
 		//printf("key_callback [%d,%d,%d,%d] \n", key, scancode, action, mods);

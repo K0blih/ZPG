@@ -86,6 +86,32 @@ void Model::create(const float* vertices, std::size_t floatCount, VertexFormat f
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
+void Model::setInstanceMatrices(const std::vector<glm::mat4>& matrices)
+{
+	if (instanceVBO == 0)
+	{
+		glGenBuffers(1, &instanceVBO);
+	}
+
+	glBindVertexArray(VAO);
+	glBindBuffer(GL_ARRAY_BUFFER, instanceVBO);
+	glBufferData(GL_ARRAY_BUFFER, matrices.size() * sizeof(glm::mat4), matrices.data(), GL_STATIC_DRAW);
+
+	for (GLuint column = 0; column < 4; column++)
+	{
+		const GLuint location = 4 + column;
+		const auto offset = column * sizeof(glm::vec4);
+
+		glEnableVertexAttribArray(location);
+		glVertexAttribPointer(location, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), reinterpret_cast<const void*>(offset));
+		glVertexAttribDivisor(location, 1);
+	}
+
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	instanceCount = static_cast<GLsizei>(matrices.size());
+}
+
 void Model::draw() const
 {
 	if (vertexCount == 0)
@@ -94,7 +120,14 @@ void Model::draw() const
 	}
 
 	glBindVertexArray(VAO);
-	glDrawArrays(drawingMode, 0, vertexCount);
+	if (instanceVBO != 0)
+	{
+		glDrawArraysInstanced(drawingMode, 0, vertexCount, instanceCount);
+	}
+	else
+	{
+		glDrawArrays(drawingMode, 0, vertexCount);
+	}
 }
 
 void Model::reset()
@@ -104,13 +137,17 @@ void Model::reset()
 		glDeleteVertexArrays(1, &VAO);
 		VAO = 0;
 	}
-
 	if (VBO != 0)
 	{
 		glDeleteBuffers(1, &VBO);
 		VBO = 0;
 	}
-
+	if (instanceVBO != 0)
+	{
+		glDeleteBuffers(1, &instanceVBO);
+		instanceVBO = 0;
+	}
+	instanceCount = 0;
 	vertexCount = 0;
 }
 

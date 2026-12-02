@@ -20,7 +20,6 @@ void main(void)
         vertexColor = vec3(0.35, 0.18, 0.07); // Brown
     }
 
-    // Transform normals correctly, including when scaling is used.
     mat3 normalMatrix = transpose(inverse(mat3(modelMatrix)));
     worldNormal = normalMatrix * normal;
 

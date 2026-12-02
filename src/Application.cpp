@@ -85,15 +85,17 @@ void Application::initialization()
 
 void Application::createScenes()
 {
-	// Create the scenes
-    scenes[0] = SceneFactory::createFiona();
+	scenes[0] = SceneFactory::createTriangle();
     scenes[1] = SceneFactory::createLightingTest();
     scenes[2] = SceneFactory::createForest();
     scenes[3] = SceneFactory::createSolarSystem();
     scenes[4] = SceneFactory::createLitSolarSystem();
     scenes[5] = SceneFactory::createNightForest();
-    scenes[6] = SceneFactory::createClassroom();
-	scenes[7] = SceneFactory::createTerrain();
+	scenes[6] = SceneFactory::createFiona();
+	scenes[7] = SceneFactory::createClassroom();
+	scenes[8] = SceneFactory::createTerrain();
+	scenes[9] = SceneFactory::createBezierTrack();
+	scenes[10] = SceneFactory::createInstancedForest();
 
     signature = SceneFactory::createSignature();
 
@@ -108,8 +110,7 @@ void Application::switchScene(int index)
 	if (index >= 0 && index < static_cast<int>(scenes.size()) && scenes[index])
 	{
 		activeScene = index;
-		clickMode = ClickMode::Identify;
-		selectedObjectId = 0;
+		objectToMove = nullptr;
 		pickPending = false;
 		resetMouseTracking();
 	}

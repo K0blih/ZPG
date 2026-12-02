@@ -54,46 +54,35 @@ void Application::handleKey(int key, int action)
 	{
 		heldKeys[key] = true;
 
-		if (key == GLFW_KEY_L) {
-			scenes[activeScene]->toggleFlashlight();
-		}
-
-		if (key == GLFW_KEY_C || key == GLFW_KEY_F || (key == GLFW_KEY_V && scenes[activeScene]->hasPlaceableModel()))
+		switch (key)
 		{
-			selectedObjectId = 0;
-			pickPending = false;
-
-			if (key == GLFW_KEY_C)
+		case GLFW_KEY_L:
+			scenes[activeScene]->toggleFlashlight();
+			break;
+		case GLFW_KEY_C:
+			requestPick(PickAction::Copy);
+			break;
+		case GLFW_KEY_V:
+			if (scenes[activeScene]->hasPlaceableModel())
 			{
-				clickMode = (clickMode == ClickMode::SelectPlaceable) ? ClickMode::Identify : ClickMode::SelectPlaceable;
-			}
-			else if (key == GLFW_KEY_V)
-			{
-				clickMode = ClickMode::Place;
-			}
-			else
-			{
-				const bool selectingPath = clickMode == ClickMode::SelectObject || clickMode == ClickMode::SelectEnd;
-
-				clickMode = selectingPath ? ClickMode::Identify : ClickMode::SelectObject;
-			}
-
-			if (clickMode == ClickMode::SelectPlaceable)
-			{
-				printf("Click the model you want to copy.\n");
-			}
-			else if (clickMode == ClickMode::Place)
-			{
-				printf("Place mode: click a surface.\n");
-			}
-			else if (clickMode == ClickMode::SelectObject)
-			{
-				printf("Click the object you want to move.\n");
+				requestPick(PickAction::Place);
 			}
 			else
 			{
-				printf("Identify mode.\n");
+				printf("Point at a selectable model and press C first.\n");
 			}
+			break;
+		case GLFW_KEY_F:
+			if (objectToMove)
+			{
+				objectToMove = nullptr;
+				printf("Move cancelled.\n");
+			}
+			else
+			{
+				requestPick(PickAction::Move);
+			}
+			break;
 		}
 	}
 	else if (action == GLFW_RELEASE)
@@ -117,9 +106,10 @@ void Application::resetHeldKeys()
 	heldKeys.fill(false);
 }
 
-void Application::requestPick()
+void Application::requestPick(PickAction action)
 {
 	glfwGetCursorPos(window, &pickX, &pickY);
+	pickAction = action;
 	pickPending = true;
 }
 
@@ -129,48 +119,44 @@ void Application::handleSceneClick(GLint id, int x, int y, int width, int height
 	DrawableObject* hit = scene.findObject(id);
 	if (!hit)
 	{
-		if (clickMode == ClickMode::Place)
+		if (pickAction == PickAction::Place)
 		{
-			printf("Click a visible surface to place the copy.\n");
+			printf("Point at a visible surface and press V.\n");
 		}
 		return;
 	}
 
-	if (clickMode == ClickMode::SelectPlaceable)
+	switch (pickAction)
 	{
+	case PickAction::Copy:
 		if (!hit->isSelectable())
 		{
-			printf("Object %d is fixed. Click a selectable model.\n", id);
+			printf("Object %d is fixed. Point at a selectable model and press C.\n", id);
 			return;
 		}
 
 		scene.selectPlaceable(*hit, timeSeconds);
-		clickMode = ClickMode::Identify;
-		printf("Object %d selected. Press V to place a copy.\n", id);
+		printf("Object %d copied. Press V over a surface to place it.\n", id);
 		return;
-	}
-
-	if (clickMode == ClickMode::Identify)
-	{
-		hit->onIdentifyClick(timeSeconds);
-		return;
-	}
-
-	if (clickMode == ClickMode::SelectObject)
-	{
+	case PickAction::Move:
 		if (!hit->isSelectable())
 		{
-			printf("Object %d is fixed. Click a movable object.\n", id);
+			printf("Object %d is fixed. Point at a movable object and press F.\n", id);
 			return;
 		}
 
-		const glm::mat4 pose = hit->modelMatrixAt(timeSeconds);
-		hit->setTransformation(TransformationFactory::makeStatic(pose));
-		pathStart = glm::vec3(pose[3]);
-		selectedObjectId = id;
-		clickMode = ClickMode::SelectEnd;
-		printf("Object %d selected. Click its destination.\n", id);
+		objectToMove = hit;
+		printf("Object %d selected. Click its destination, or press F to cancel.\n", id);
 		return;
+	case PickAction::Click:
+		if (!objectToMove)
+		{
+			hit->onIdentifyClick(timeSeconds);
+			return;
+		}
+		break;
+	case PickAction::Place:
+		break;
 	}
 
 	GLfloat depth;
@@ -182,7 +168,7 @@ void Application::handleSceneClick(GLint id, int x, int y, int width, int height
 
 	printf("World: (%.3f, %.3f, %.3f)\n", world.x, world.y, world.z);
 
-	if (clickMode == ClickMode::Place)
+	if (pickAction == PickAction::Place)
 	{
 		if (scene.placeModel(world))
 		{
@@ -192,26 +178,20 @@ void Application::handleSceneClick(GLint id, int x, int y, int width, int height
 		{
 			printf("Cannot place another copy: no stencil IDs available.\n");
 		}
-		clickMode = ClickMode::Identify;
 		return;
 	}
 
-	if (glm::distance(pathStart, world) < 0.01f)
+	const glm::mat4 pose = objectToMove->modelMatrixAt(timeSeconds);
+	const glm::vec3 start(pose[3]);
+	if (glm::distance(start, world) < 0.01f)
 	{
 		printf("Choose an end position different from the start.\n");
 		return;
 	}
 
-	if (DrawableObject* object = scene.findObject(selectedObjectId))
-	{
-		const glm::mat4 pose = object->modelMatrixAt(timeSeconds);
-		object->setTransformation(TransformationFactory::makeLinePath(pose, pathStart, world, timeSeconds));
-
-		printf("Object %d is moving. Click it to stop.\n", selectedObjectId);
-	}
-
-	selectedObjectId = 0;
-	clickMode = ClickMode::Identify;
+	objectToMove->setTransformation(TransformationFactory::makeLinePath(pose, start, world, timeSeconds));
+	objectToMove->enablePauseOnClick();
+	objectToMove = nullptr;
 }
 
 void Application::processPendingPick(double timeSeconds)

@@ -14,7 +14,6 @@ out vec3 worldNormal;
 
 vec3 transformNormalToWorld(vec3 modelNormal)
 {
-    // Inverse transpose preserves perpendicular normals under non-uniform scaling.
     mat3 normalMatrix = transpose(inverse(mat3(modelMatrix)));
     return normalMatrix * modelNormal;
 }

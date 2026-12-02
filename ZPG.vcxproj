@@ -158,6 +158,7 @@
     <None Include="shaders\skybox\skybox.vert" />
     <None Include="shaders\unlit\forest\forest.frag" />
     <None Include="shaders\unlit\forest\forest.vert" />
+    <None Include="shaders\unlit\forest\instanced.vert" />
     <None Include="shaders\unlit\forest\ground.vert" />
     <None Include="shaders\lighting\single_light\lambert.frag" />
     <None Include="shaders\lighting\multi_light\lambert.frag" />
@@ -173,7 +174,6 @@
     <ClInclude Include="include\Application.h" />
     <ClInclude Include="include\Callbacks.h" />
     <ClInclude Include="include\Camera.h" />
-    <ClInclude Include="include\ClickMode.h" />
     <ClInclude Include="include\PlaceableModel.h" />
     <ClInclude Include="include\DrawableObject.h" />
     <ClInclude Include="include\ICameraObserver.h" />
@@ -236,6 +236,18 @@
     <ClCompile Include="src\Model.cpp" />
     <ClCompile Include="src\Scene.cpp" />
     <ClCompile Include="src\SceneFactory.cpp" />
+    <ClCompile Include="src\scenes\BezierTrackScene.cpp" />
+    <ClCompile Include="src\scenes\ClassroomScene.cpp" />
+    <ClCompile Include="src\scenes\FionaScene.cpp" />
+    <ClCompile Include="src\scenes\ForestScene.cpp" />
+    <ClCompile Include="src\scenes\InstancedForestScene.cpp" />
+    <ClCompile Include="src\scenes\LightingTestScene.cpp" />
+    <ClCompile Include="src\scenes\LitSolarSystemScene.cpp" />
+    <ClCompile Include="src\scenes\NightForestScene.cpp" />
+    <ClCompile Include="src\scenes\SignatureScene.cpp" />
+    <ClCompile Include="src\scenes\SolarSystemScene.cpp" />
+    <ClCompile Include="src\scenes\TerrainScene.cpp" />
+    <ClCompile Include="src\scenes\TriangleScene.cpp" />
     <ClCompile Include="src\Shader.cpp" />
     <ClCompile Include="src\ShaderProgram.cpp" />
     <ClCompile Include="src\Texture.cpp" />

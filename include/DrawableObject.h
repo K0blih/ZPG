@@ -27,9 +27,9 @@ public:
 	bool isSelectable() const;
 	PlaceableModel savePlaceableModel(double timeSeconds) const;
 
-	void stopLinePath(double timeSeconds);
 	void attachLight(Light& light);
 	void updateAttachedLight(double timeSeconds) const;
+	void enablePauseOnClick();
 	void onIdentifyClick(double timeSeconds);
 private:
 	GLint id;
@@ -39,6 +39,7 @@ private:
 	Material& material;
 
 	Light* attachedLight = nullptr;
+	bool pauseOnClick = false;
 	bool motionPaused = false;
 	double pausedAt = 0.0;
 	double pausedDuration = 0.0;

@@ -13,14 +13,6 @@ void Scene::configureCamera(float alphaDegrees, float fiDegrees, const glm::vec3
 	camera.setFieldOfView(fieldOfViewDegrees);
 }
 
-void Scene::configureLight(const glm::vec3& position, const glm::vec3& color, float constant, float linear, float quadratic)
-{
-    Light& light = lights.empty() ? addLight() : *lights.front();
-	light.setPosition(position);
-	light.setColor(color);
-	light.setAttenuation(constant, linear, quadratic);
-}
-
 Light& Scene::addLight(LightType type)
 {
     const int index = static_cast<int>(lights.size());
