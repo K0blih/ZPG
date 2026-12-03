@@ -22,12 +22,12 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 {
     auto scene = std::make_unique<Scene>();
 
-    scene->configureCamera(99.0f, 270.0f, glm::vec3(0.0f, 0.75f, 1.7f), 60.0f);
+    scene->configureCamera(99.0f, 270.0f, glm::vec3(0.0f, 2.0f, 2.0f), 60.0f);
 
     const glm::vec3 fireflyColor(1.0f, 0.95f, 0.55f);
     Light& moon = scene->addLight(LightType::Directional);
     moon.setDirection(glm::vec3(-0.3f, -1.0f, -0.2f));
-    moon.setColor(glm::vec3(0.108f, 0.144f, 0.240f));
+    moon.setColor(glm::vec3(0.11f, 0.14f, 0.24f));
     scene->addFlashlight();
 
     Shader vertex(GL_VERTEX_SHADER, "shaders/lighting/lighting.vert");
@@ -44,19 +44,19 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 
     Material& treeMaterial = scene->addMaterial();
     treeMaterial.setUseVertexColor(true);
-    treeMaterial.setAmbientStrength(0.015f);
+    treeMaterial.setAmbientStrength(0.02f);
     treeMaterial.setSpecularStrength(0.1f);
     treeMaterial.setShininess(16.0f);
 
     Material& bushMaterial = scene->addMaterial();
-    bushMaterial.setColor(glm::vec3(0.12f, 0.32f, 0.10f));
-    bushMaterial.setAmbientStrength(0.015f);
-    bushMaterial.setSpecularStrength(0.08f);
+    bushMaterial.setColor(glm::vec3(0.12f, 0.32f, 0.1f));
+    bushMaterial.setAmbientStrength(0.02f);
+    bushMaterial.setSpecularStrength(0.1f);
     bushMaterial.setShininess(8.0f);
 
     Material& groundMaterial = scene->addMaterial();
     groundMaterial.setTexture(std::make_shared<Texture>("models/textures/grass.png"));
-    groundMaterial.setAmbientStrength(0.015f);
+    groundMaterial.setAmbientStrength(0.02f);
     groundMaterial.setSpecularStrength(0.05f);
     groundMaterial.setShininess(8.0f);
 
@@ -70,17 +70,17 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 
     DrawableObject& ground = scene->addObject(groundMesh, groundProgram, groundMaterial);
     auto groundTransform = std::make_unique<CompositeTransformation>();
-    groundTransform->add(TransformationFactory::makeTranslation(0.0f, -0.9f, -5.0f));
+    groundTransform->add(TransformationFactory::makeTranslation(0.0f, 0.0f, -5.0f));
     groundTransform->add(TransformationFactory::makeScale(6.0f, 1.0f, 7.0f));
     ground.setTransformation(std::move(groundTransform));
 
     std::mt19937 generator(42);
-    std::uniform_real_distribution<float> jitter(-0.20f, 0.20f);
+    std::uniform_real_distribution<float> jitter(-0.2f, 0.2f);
     std::uniform_real_distribution<float> randomAngleDegrees(0.0f, 360.0f);
     std::uniform_real_distribution<float> randomTreeScale(0.18f, 0.28f);
     std::uniform_real_distribution<float> randomBushScale(0.7f, 1.3f);
-    std::uniform_real_distribution<float> randomBushX(-4.8f, 4.8f);
-    std::uniform_real_distribution<float> randomBushZ(-10.0f, -0.8f);
+    std::uniform_real_distribution<float> randomBushX(-5.0f, 5.0f);
+    std::uniform_real_distribution<float> randomBushZ(-10.0f, -1.0f);
 
     // 80 trees
     for (int i = 0; i < 80; i++)
@@ -92,7 +92,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 
         auto transformation = std::make_unique<CompositeTransformation>();
 
-        transformation->add(TransformationFactory::makeTranslation(x, -0.9f, z));
+        transformation->add(TransformationFactory::makeTranslation(x, 0.0f, z));
         transformation->add(TransformationFactory::makeRotation(randomAngleDegrees(generator), 0.0f, 1.0f, 0.0f));
         transformation->add(TransformationFactory::makeScale(randomTreeScale(generator)));
 
@@ -110,7 +110,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
 
         auto transformation = std::make_unique<CompositeTransformation>();
 
-        transformation->add(TransformationFactory::makeTranslation(x, -0.9f, z));
+        transformation->add(TransformationFactory::makeTranslation(x, 0.0f, z));
         transformation->add(TransformationFactory::makeRotation(randomAngleDegrees(generator), 0.0f, 1.0f, 0.0f));
         transformation->add(TransformationFactory::makeScale(scale));
 
@@ -118,12 +118,12 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
     }
 
     const glm::vec3 fireflyCenters[] = {
-        { 0.1f, 0.45f, -0.3f},
-        {-1.2f, 0.35f, -2.5f},
-        { 1.3f, 0.55f, -3.8f},
-        {-2.1f, 0.25f, -5.1f},
-        { 0.2f, 0.70f, -6.4f},
-        { 2.0f, 0.40f, -7.8f}
+        { 0.0f, 1.4f,  0.0f},
+        {-1.0f, 1.3f, -3.0f},
+        { 1.0f, 1.5f, -4.0f},
+        {-2.0f, 1.2f, -5.0f},
+        { 0.0f, 1.6f, -6.0f},
+        { 2.0f, 1.3f, -8.0f}
     };
 
     std::uniform_real_distribution<float> randomRadius(0.25f, 0.65f);
@@ -158,7 +158,7 @@ std::unique_ptr<Scene> SceneFactory::createNightForest()
         orbit->add(TransformationFactory::makeTranslation(center.x, center.y, center.z));
         orbit->add(TransformationFactory::makeRotation(tilt, 1.0f, 0.0f, 0.0f));
         orbit->add(TransformationFactory::makeBezierPath(points, secondsPerArc));
-        orbit->add(TransformationFactory::makeScale(0.055f));
+        orbit->add(TransformationFactory::makeScale(0.06f));
         firefly.setTransformation(std::move(orbit));
     }
 

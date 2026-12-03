@@ -38,11 +38,11 @@ std::unique_ptr<Scene> SceneFactory::createTerrain()
     Material& treeMaterial = scene->addMaterial();
 
     const glm::vec3 startingTrees[] = {
-        {-2.73f, 0.00f,  0.00f},
-        { 2.73f, 0.00f,  0.00f},
-        {-1.82f, 0.00f, -3.64f},
-        { 0.91f, 0.00f, -2.73f},
-        { 3.64f, 0.38f, -4.55f}
+        {-3.0f, 0.0f,   0.0f},
+        { 3.0f, 0.02f,  0.0f},
+        {-2.0f, 0.03f, -4.0f},
+        { 1.0f, 0.0f,  -3.0f},
+        { 4.0f, 0.84f, -5.0f}
     };
 
     for (const glm::vec3& position : startingTrees)

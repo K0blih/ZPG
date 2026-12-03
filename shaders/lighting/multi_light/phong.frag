@@ -8,8 +8,8 @@ uniform vec3 cameraPosition;
 const int MAX_LIGHTS = 10;
 const int DIRECTIONAL = 1;
 const int SPOT = 2;
-const float SPOT_INNER_COS = cos(radians(8.0));
-const float SPOT_OUTER_COS = cos(radians(16.0));
+const float SPOT_INNER_COS = 0.99;
+const float SPOT_OUTER_COS = 0.96;
 
 struct Light {
     int type;

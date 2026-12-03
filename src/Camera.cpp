@@ -21,7 +21,6 @@ void Camera::subscribe(ICameraObserver& observer)
         observers.push_back(&observer);
     }
 
-    // Send the current matrices immediately.
     observer.onCameraChanged(viewMatrix, projectionMatrix, eye);
 }
 
@@ -32,10 +31,8 @@ void Camera::unsubscribe(ICameraObserver& observer)
 
 void Camera::setAngles(float alphaDegrees, float fiDegrees)
 {
-    // Avoid looking exactly parallel to the up vector.
     alpha = std::clamp(alphaDegrees, 1.0f, 179.0f);
 
-    // Keep the horizontal angle in [0, 360).
     fi = std::fmod(fiDegrees, 360.0f);
 
     if (fi < 0.0f) {
@@ -85,11 +82,9 @@ void Camera::move(float forwardInput, float rightInput, float deltaTime)
         return;
     }
 
-    // In your Camera, target is the viewing direction.
     const glm::vec3 forward = glm::normalize(target);
     const glm::vec3 right = glm::normalize(glm::cross(forward, up));
 
-    // Normalize so diagonal movement has the same speed.
     const glm::vec3 direction = glm::normalize(forward * forwardInput + right * rightInput);
 
     eye += direction * movementSpeed * deltaTime;

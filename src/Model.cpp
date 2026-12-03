@@ -103,7 +103,7 @@ void Model::setInstanceMatrices(const std::vector<glm::mat4>& matrices)
 		const auto offset = column * sizeof(glm::vec4);
 
 		glEnableVertexAttribArray(location);
-		glVertexAttribPointer(location, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), reinterpret_cast<const void*>(offset));
+		glVertexAttribPointer(location, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (GLvoid*)(offset));
 		glVertexAttribDivisor(location, 1);
 	}
 

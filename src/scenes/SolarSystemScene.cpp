@@ -64,7 +64,7 @@ std::unique_ptr<Scene> SceneFactory::createSolarSystem()
     auto moonEarthTranslation = TransformationFactory::makeTranslation(earthOrbitRadius, 0.0f, 0.0f);
     auto moonOrbit = TransformationFactory::makeDynamicRotation(-80.0f, 0.0f, 1.0f, 0.0f);
     auto moonTranslation = TransformationFactory::makeTranslation(0.18f, 0.0f, 0.0f);
-    auto moonScale = TransformationFactory::makeScale(0.035f);
+    auto moonScale = TransformationFactory::makeScale(0.04f);
 
     auto moonTransformation = std::make_unique<CompositeTransformation>();
     moonTransformation->add(std::move(moonEarthOrbit));

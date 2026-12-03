@@ -17,7 +17,6 @@ std::unique_ptr<Scene> SceneFactory::createLightingTest()
 {
     auto scene = std::make_unique<Scene>();
     scene->addLight();
-
     scene->configureCamera(179.0f, 270.0f, glm::vec3(0.0f, 10.0f, 0.175f), 45.0f);
 
     Shader vertex(GL_VERTEX_SHADER, "shaders/lighting/lighting.vert");
@@ -27,9 +26,9 @@ std::unique_ptr<Scene> SceneFactory::createLightingTest()
     Shader blinnFragment(GL_FRAGMENT_SHADER, "shaders/lighting/multi_light/blinn.frag");
 
     ShaderProgram& constantProgram = scene->addShaderProgram(vertex, constantFragment);
-    ShaderProgram& lambertProgram = scene->addShaderProgram(vertex, phongFragment, true, true);
+    ShaderProgram& lambertProgram = scene->addShaderProgram(vertex, lambertFragment, true, true);
     ShaderProgram& phongProgram = scene->addShaderProgram(vertex, phongFragment, true, true);
-    ShaderProgram& blinnProgram = scene->addShaderProgram(vertex, phongFragment, true, true);
+    ShaderProgram& blinnProgram = scene->addShaderProgram(vertex, blinnFragment, true, true);
 
     const glm::vec3 sphereColor(0.385f, 0.647f, 0.812f);
 

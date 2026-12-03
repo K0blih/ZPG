@@ -219,7 +219,18 @@
     <ClInclude Include="models\tree.h" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="models\textures\desk.png" />
+    <Image Include="models\textures\door.png" />
+    <Image Include="models\textures\EB408.png" />
+    <Image Include="models\textures\fiona.png" />
     <Image Include="models\textures\grass.png" />
+    <Image Include="models\textures\whiteboard.png" />
+    <Image Include="models\textures\cubemap\negx.jpg" />
+    <Image Include="models\textures\cubemap\negy.jpg" />
+    <Image Include="models\textures\cubemap\negz.jpg" />
+    <Image Include="models\textures\cubemap\posx.jpg" />
+    <Image Include="models\textures\cubemap\posy.jpg" />
+    <Image Include="models\textures\cubemap\posz.jpg" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\ApplicationInput.cpp" />

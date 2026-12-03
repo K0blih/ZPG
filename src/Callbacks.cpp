@@ -139,7 +139,6 @@ void registerErrorCallback()
 
 void registerWindowCallbacks(GLFWwindow* window)
 {
-	// Sets the key callback
 	glfwSetKeyCallback(window, key_callback);
 	glfwSetCursorPosCallback(window, cursor_callback);
 	glfwSetMouseButtonCallback(window, button_callback);

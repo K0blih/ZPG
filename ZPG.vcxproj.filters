@@ -22,6 +22,8 @@
     <Filter Include="Models">
       <UniqueIdentifier>{ef82c945-b078-4d6d-b6ba-4becf1d269c7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Models\Textures" />
+    <Filter Include="Models\Textures\Cubemap" />
     <Filter Include="Header Files\Transformations">
       <UniqueIdentifier>{4254c9d3-9d54-4e97-85a7-5f35715e5538}</UniqueIdentifier>
     </Filter>
@@ -350,8 +352,41 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <Image Include="models\textures\desk.png">
+      <Filter>Models\Textures</Filter>
+    </Image>
+    <Image Include="models\textures\door.png">
+      <Filter>Models\Textures</Filter>
+    </Image>
+    <Image Include="models\textures\EB408.png">
+      <Filter>Models\Textures</Filter>
+    </Image>
+    <Image Include="models\textures\fiona.png">
+      <Filter>Models\Textures</Filter>
+    </Image>
     <Image Include="models\textures\grass.png">
-      <Filter>Models</Filter>
+      <Filter>Models\Textures</Filter>
+    </Image>
+    <Image Include="models\textures\whiteboard.png">
+      <Filter>Models\Textures</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\negx.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\negy.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\negz.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\posx.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\posy.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
+    </Image>
+    <Image Include="models\textures\cubemap\posz.jpg">
+      <Filter>Models\Textures\Cubemap</Filter>
     </Image>
   </ItemGroup>
 </Project>

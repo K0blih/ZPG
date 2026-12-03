@@ -20,8 +20,8 @@
 std::unique_ptr<Scene> SceneFactory::createForest()
 {
     auto scene = std::make_unique<Scene>();
+    scene->configureCamera(90.0f, 270.0f, glm::vec3(0.0f, 1.0f, 3.0f), 60.0f);
 
-    // Create and compile the vertex and fragment shaders
     Shader treeVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/forest.vert");
     Shader bushVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/bush.vert");
     Shader groundVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/ground.vert");
@@ -31,7 +31,6 @@ std::unique_ptr<Scene> SceneFactory::createForest()
     Shader basicVertex(GL_VERTEX_SHADER, "shaders/unlit/transform3D.vert");
     Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
 
-    // Create and link the shader program
     ShaderProgram& treeProgram = scene->addShaderProgram(treeVertex, forestFragment);
     ShaderProgram& bushProgram = scene->addShaderProgram(bushVertex, forestFragment);
     ShaderProgram& groundProgram = scene->addShaderProgram(groundVertex, forestFragment);
@@ -52,20 +51,20 @@ std::unique_ptr<Scene> SceneFactory::createForest()
     DrawableObject& ground = scene->addObject(groundMesh, groundProgram, forestMaterial);
 
     auto groundTransformation = std::make_unique<CompositeTransformation>();
-    groundTransformation->add(TransformationFactory::makeTranslation(0.0f, -0.9f, -5.0f));
+    groundTransformation->add(TransformationFactory::makeTranslation(0.0f, 0.0f, -5.0f));
     groundTransformation->add(TransformationFactory::makeScale(6.0f, 1.0f, 7.0f));
 
     ground.setTransformation(std::move(groundTransformation));
 
     std::mt19937 generator(42);
-    std::uniform_real_distribution<float> jitter(-0.20f, 0.20f);
+    std::uniform_real_distribution<float> jitter(-0.2f, 0.2f);
     std::uniform_real_distribution<float> randomAngleDegrees(0.0f, 360.0f);
     std::uniform_real_distribution<float> randomTreeScale(0.18f, 0.28f);
     std::uniform_real_distribution<float> randomBushScale(0.7f, 1.3f);
-    std::uniform_real_distribution<float> randomBushX(-4.8f, 4.8f);
-    std::uniform_real_distribution<float> randomBushZ(-10.0f, -0.8f);
+    std::uniform_real_distribution<float> randomBushX(-5.0f, 5.0f);
+    std::uniform_real_distribution<float> randomBushZ(-10.0f, -1.0f);
 
-    // 80 trees with random positions, rotations and scales.
+    // 80 trees
     for (int i = 0; i < 80; i++)
     {
         DrawableObject& treeObject = scene->addObject(treeMesh, treeProgram, forestMaterial);
@@ -75,14 +74,14 @@ std::unique_ptr<Scene> SceneFactory::createForest()
 
         auto transformation = std::make_unique<CompositeTransformation>();
 
-        transformation->add(TransformationFactory::makeTranslation(x, -0.9f, z));
+        transformation->add(TransformationFactory::makeTranslation(x, 0.0f, z));
         transformation->add(TransformationFactory::makeRotation(randomAngleDegrees(generator), 0.0f, 1.0f, 0.0f));
         transformation->add(TransformationFactory::makeScale(randomTreeScale(generator)));
 
         treeObject.setTransformation(std::move(transformation));
     }
 
-    // 24 bushes spread across the ground.
+    // 24 bushes
     for (int i = 0; i < 24; i++)
     {
         DrawableObject& bushObject = scene->addObject(bushMesh, bushProgram, forestMaterial);
@@ -93,7 +92,7 @@ std::unique_ptr<Scene> SceneFactory::createForest()
 
         auto transformation = std::make_unique<CompositeTransformation>();
 
-        transformation->add(TransformationFactory::makeTranslation(x, -0.9f, z));
+        transformation->add(TransformationFactory::makeTranslation(x, 0.0f, z));
         transformation->add(TransformationFactory::makeRotation(randomAngleDegrees(generator), 0.0f, 1.0f, 0.0f));
         transformation->add(TransformationFactory::makeScale(scale));
 
@@ -106,13 +105,13 @@ std::unique_ptr<Scene> SceneFactory::createForest()
         DrawableObject& clockObject = scene->addObject(clockMesh, clockProgram, forestMaterial);
 
         const float x = (i == 0) ? 0.0f : 2.0f;
-        const float z = (i == 0) ? -3.0f : -7.9f;
+        const float z = (i == 0) ? -3.0f : -8.0f;
         const float angleDegrees = (i == 0) ? 10.0f : -20.0f;
         const float scale = (i == 0) ? 0.18f : 0.22f;
 
         auto transformation = std::make_unique<CompositeTransformation>();
 
-        transformation->add(TransformationFactory::makeTranslation(x, -0.9f + scale, z));
+        transformation->add(TransformationFactory::makeTranslation(x, scale, z));
         transformation->add(TransformationFactory::makeRotation(angleDegrees, 0.0f, 1.0f, 0.0f));
         transformation->add(TransformationFactory::makeScale(scale, scale, -scale));
 
@@ -121,8 +120,7 @@ std::unique_ptr<Scene> SceneFactory::createForest()
 
     DrawableObject& sun = scene->addObject(sphereMesh, sunProgram, sunMaterial);
 
-    // Place a larger sun above and beyond the forest.
-    auto translation = TransformationFactory::makeTranslation(8.0f, 9.0f, -30.0f);
+    auto translation = TransformationFactory::makeTranslation(8.0f, 10.0f, -30.0f);
     auto scale = TransformationFactory::makeScale(3.5f);
 
     auto transformation = std::make_unique<CompositeTransformation>();

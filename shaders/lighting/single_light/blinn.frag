@@ -47,7 +47,6 @@ vec3 calculateDiffuse(float diffuseFactor, vec3 surfaceColor)
 
 float calculateSpecularFactor(vec3 normal, vec3 lightDirection, vec3 viewDirection, float diffuseFactor)
 {
-    // A surface facing away from the light receives no specular highlight.
     if (diffuseFactor <= 0.0)
     {
         return 0.0;

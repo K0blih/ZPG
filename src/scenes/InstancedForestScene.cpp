@@ -21,8 +21,8 @@
 std::unique_ptr<Scene> SceneFactory::createInstancedForest()
 {
     auto scene = std::make_unique<Scene>();
+    scene->configureCamera(90.0f, 270.0f, glm::vec3(0.0f, 1.0f, 3.0f), 60.0f);
 
-    // Create and compile the vertex and fragment shaders
     Shader instancedVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/instanced.vert");
     Shader groundVertex(GL_VERTEX_SHADER, "shaders/unlit/forest/ground.vert");
     Shader forestFragment(GL_FRAGMENT_SHADER, "shaders/unlit/forest/forest.frag");
@@ -30,7 +30,6 @@ std::unique_ptr<Scene> SceneFactory::createInstancedForest()
     Shader basicVertex(GL_VERTEX_SHADER, "shaders/unlit/transform3D.vert");
     Shader constantFragment(GL_FRAGMENT_SHADER, "shaders/unlit/constant.frag");
 
-    // Create and link the shader program
     ShaderProgram& vegetationProgram = scene->addShaderProgram(instancedVertex, forestFragment);
     ShaderProgram& groundProgram = scene->addShaderProgram(groundVertex, forestFragment);
     ShaderProgram& sunProgram = scene->addShaderProgram(basicVertex, constantFragment);
@@ -43,14 +42,14 @@ std::unique_ptr<Scene> SceneFactory::createInstancedForest()
     Material& forestMaterial = scene->addMaterial();
     forestMaterial.setUseVertexColor(true);
     Material& bushMaterial = scene->addMaterial();
-    bushMaterial.setColor(glm::vec3(0.22f, 0.48f, 0.10f));
+    bushMaterial.setColor(glm::vec3(0.22f, 0.48f, 0.1f));
     Material& sunMaterial = scene->addMaterial();
     sunMaterial.setColor(glm::vec3(1.0f, 0.85f, 0.1f));
 
     DrawableObject& ground = scene->addObject(groundMesh, groundProgram, forestMaterial);
 
     auto groundTransformation = std::make_unique<StaticTransformation>();
-    groundTransformation->translate(0.0f, -0.9f, -5.5f);
+    groundTransformation->translate(0.0f, 0.0f, -5.5f);
     groundTransformation->scale(5.5f, 1.0f, 5.5f);
     ground.setTransformation(std::move(groundTransformation));
 
@@ -71,7 +70,7 @@ std::unique_ptr<Scene> SceneFactory::createInstancedForest()
         const float scale = randomTreeScale(generator);
 
         StaticTransformation transform;
-        transform.translate(x, -0.9f, z);
+        transform.translate(x, 0.0f, z);
         transform.rotate(rotate, 0.0f, 1.0f, 0.0f);
         transform.scale(scale);
         treeMatrices[i] = transform.getMatrix(0.0);
@@ -88,7 +87,7 @@ std::unique_ptr<Scene> SceneFactory::createInstancedForest()
         const float scale = randomBushScale(generator);
 
         StaticTransformation transform;
-        transform.translate(x, -0.9f, z);
+        transform.translate(x, 0.0f, z);
         transform.rotate(rotate, 0.0f, 1.0f, 0.0f);
         transform.scale(scale);
         matrix = transform.getMatrix(0.0);
@@ -99,7 +98,7 @@ std::unique_ptr<Scene> SceneFactory::createInstancedForest()
     DrawableObject& sun = scene->addObject(sphereMesh, sunProgram, sunMaterial);
 
     auto sunTransformation = std::make_unique<StaticTransformation>();
-    sunTransformation->translate(8.0f, 9.0f, -30.0f);
+    sunTransformation->translate(8.0f, 10.0f, -30.0f);
     sunTransformation->scale(3.5f);
     sun.setTransformation(std::move(sunTransformation));
     ShaderProgram::unuse();
